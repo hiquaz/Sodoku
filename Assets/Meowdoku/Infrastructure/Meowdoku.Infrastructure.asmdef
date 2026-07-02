@@ -1,0 +1,17 @@
+{
+    "name": "Meowdoku.Infrastructure",
+    "rootNamespace": "Meowdoku.Infrastructure",
+    "references": [
+        "Meowdoku.Application",
+        "Meowdoku.Domain"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
