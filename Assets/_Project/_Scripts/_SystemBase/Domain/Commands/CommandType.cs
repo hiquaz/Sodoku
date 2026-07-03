@@ -4,7 +4,9 @@ namespace Meowdoku.Domain.Commands
     {
         PlaceCat = 0,
         RemoveCat = 1,
-        ToggleCross = 2
+        ToggleCross = 2,
+        SetCross = 3,
+        Batch = 100
     }
 
 }

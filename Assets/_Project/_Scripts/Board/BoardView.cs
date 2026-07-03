@@ -5,6 +5,20 @@ using UnityEngine.UI;
 
 public class BoardView : MonoBehaviour
 {
+    private static readonly Color[] RegionColors =
+    {
+        new Color(0.93f, 0.30f, 0.28f),
+        new Color(0.26f, 0.55f, 0.96f),
+        new Color(0.24f, 0.72f, 0.42f),
+        new Color(0.96f, 0.73f, 0.22f),
+        new Color(0.66f, 0.42f, 0.93f),
+        new Color(0.16f, 0.75f, 0.76f),
+        new Color(0.95f, 0.49f, 0.20f),
+        new Color(0.92f, 0.38f, 0.67f),
+        new Color(0.55f, 0.70f, 0.27f),
+        new Color(0.55f, 0.55f, 0.60f)
+    };
+
     [SerializeField] private CellView cellPrefab;
     [SerializeField] private RectTransform boardRoot;
     [SerializeField] private GridLayoutGroup grid;
@@ -14,6 +28,9 @@ public class BoardView : MonoBehaviour
     private int height;
 
     public event Action<CellIndex> CellClicked;
+    public event Action<CellIndex> CellPointerDown;
+    public event Action<CellIndex> CellPointerEntered;
+    public event Action<CellIndex> CellPointerUp;
 
     public void Initialize(LevelData levelData)
     {
@@ -37,9 +54,12 @@ public class BoardView : MonoBehaviour
 
                 var index = new CellIndex(x, y);
 
-                cell.Initialize(index);
+                cell.Initialize(index, GetRegionColor(levelData.GetRegionId(x, y)));
 
                 cell.Clicked += OnCellClicked;
+                cell.PointerDown += OnCellPointerDown;
+                cell.PointerEntered += OnCellPointerEntered;
+                cell.PointerUp += OnCellPointerUp;
 
                 cells[index.ToFlatIndex(width)] = cell;
             }
@@ -69,6 +89,21 @@ public class BoardView : MonoBehaviour
         CellClicked?.Invoke(index);
     }
 
+    private void OnCellPointerDown(CellIndex index)
+    {
+        CellPointerDown?.Invoke(index);
+    }
+
+    private void OnCellPointerEntered(CellIndex index)
+    {
+        CellPointerEntered?.Invoke(index);
+    }
+
+    private void OnCellPointerUp(CellIndex index)
+    {
+        CellPointerUp?.Invoke(index);
+    }
+
     private void Clear()
     {
         if (cells != null)
@@ -79,6 +114,9 @@ public class BoardView : MonoBehaviour
                     continue;
 
                 cell.Clicked -= OnCellClicked;
+                cell.PointerDown -= OnCellPointerDown;
+                cell.PointerEntered -= OnCellPointerEntered;
+                cell.PointerUp -= OnCellPointerUp;
 
                 Destroy(cell.gameObject);
             }
@@ -92,5 +130,11 @@ public class BoardView : MonoBehaviour
     private void OnDestroy()
     {
         Clear();
+    }
+
+    private static Color GetRegionColor(int regionId)
+    {
+        var color = RegionColors[Mathf.Abs(regionId) % RegionColors.Length];
+        return Color.Lerp(color, Color.white, 0.18f);
     }
 }

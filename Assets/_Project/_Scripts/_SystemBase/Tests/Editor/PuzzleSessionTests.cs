@@ -70,6 +70,102 @@ namespace Meowdoku.Tests
     }
 
     [Test]
+    public void TrySetCrossBatch_AddsCrosses_AndUndoesAsSingleCommand()
+    {
+        var level = CreateLevel(3, 3);
+        var session = PuzzleSessionFactory.Create(level);
+
+        var result = session.TrySetCrossBatch(new[]
+        {
+            new CellIndex(0, 0),
+            new CellIndex(1, 0),
+            new CellIndex(2, 0)
+        }, CrossMarkMode.AddCross);
+
+        Assert.That(result, Is.EqualTo(MoveResult.Success));
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Cross));
+        Assert.That(session.State.GetCell(1, 0), Is.EqualTo(CellState.Cross));
+        Assert.That(session.State.GetCell(2, 0), Is.EqualTo(CellState.Cross));
+
+        session.TryUndo();
+
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Empty));
+        Assert.That(session.State.GetCell(1, 0), Is.EqualTo(CellState.Empty));
+        Assert.That(session.State.GetCell(2, 0), Is.EqualTo(CellState.Empty));
+    }
+
+    [Test]
+    public void TrySetCrossBatch_RemovesCrosses()
+    {
+        var level = CreateLevel(3, 3);
+        var session = PuzzleSessionFactory.Create(level);
+
+        session.TrySetCrossBatch(new[]
+        {
+            new CellIndex(0, 0),
+            new CellIndex(1, 0)
+        }, CrossMarkMode.AddCross);
+
+        var result = session.TrySetCrossBatch(new[]
+        {
+            new CellIndex(0, 0),
+            new CellIndex(1, 0)
+        }, CrossMarkMode.RemoveCross);
+
+        Assert.That(result, Is.EqualTo(MoveResult.Success));
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Empty));
+        Assert.That(session.State.GetCell(1, 0), Is.EqualTo(CellState.Empty));
+    }
+
+    [Test]
+    public void CrossBatchTransaction_AppliesImmediately_AndCommitsSingleUndo()
+    {
+        var level = CreateLevel(3, 3);
+        var session = PuzzleSessionFactory.Create(level);
+
+        session.BeginCrossBatch(CrossMarkMode.AddCross);
+
+        Assert.That(session.TryApplyCrossInActiveBatch(new CellIndex(0, 0)), Is.EqualTo(MoveResult.Success));
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Cross));
+
+        Assert.That(session.TryApplyCrossInActiveBatch(new CellIndex(1, 0)), Is.EqualTo(MoveResult.Success));
+        Assert.That(session.State.GetCell(1, 0), Is.EqualTo(CellState.Cross));
+
+        Assert.That(session.CommitCrossBatch(), Is.EqualTo(MoveResult.Success));
+
+        session.TryUndo();
+
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Empty));
+        Assert.That(session.State.GetCell(1, 0), Is.EqualTo(CellState.Empty));
+    }
+
+    [Test]
+    public void TryCheckCell_RevealsCat_WhenCellIsInSolution()
+    {
+        var level = CreateLevel(3, 3);
+        var solution = new LevelSolution(3, 3, new[] { new CellIndex(1, 1) });
+        var session = PuzzleSessionFactory.Create(new PuzzleDefinition(level, solution));
+
+        var result = session.TryCheckCell(1, 1);
+
+        Assert.That(result, Is.EqualTo(CellCheckResult.CorrectCat));
+        Assert.That(session.State.GetCell(1, 1), Is.EqualTo(CellState.Cat));
+    }
+
+    [Test]
+    public void TryCheckCell_MarksCross_WhenCellIsNotInSolution()
+    {
+        var level = CreateLevel(3, 3);
+        var solution = new LevelSolution(3, 3, new[] { new CellIndex(1, 1) });
+        var session = PuzzleSessionFactory.Create(new PuzzleDefinition(level, solution));
+
+        var result = session.TryCheckCell(0, 0);
+
+        Assert.That(result, Is.EqualTo(CellCheckResult.WrongCell));
+        Assert.That(session.State.GetCell(0, 0), Is.EqualTo(CellState.Cross));
+    }
+
+    [Test]
     public void TryUndo_RestoresPreviousState()
     {
         var level = CreateLevel(3, 3);

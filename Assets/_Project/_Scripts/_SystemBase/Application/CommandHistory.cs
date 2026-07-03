@@ -19,6 +19,13 @@ namespace Meowdoku.Application
             //ArgumentNullException.ThrowIfNull(state);
 
             command.Execute(state);
+            RecordExecuted(command);
+        }
+
+        public void RecordExecuted(ICommand command)
+        {
+            //ArgumentNullException.ThrowIfNull(command);
+
             _undoStack.Push(command);
             _redoStack.Clear();
         }

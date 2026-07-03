@@ -8,7 +8,8 @@ namespace Meowdoku.Application
         CannotMarkCrossOnCat = 3,
         InvalidPlacement = 4,
         NothingToUndo = 5,
-        NothingToRedo = 6
+        NothingToRedo = 6,
+        NothingChanged = 7
     }
 
 }

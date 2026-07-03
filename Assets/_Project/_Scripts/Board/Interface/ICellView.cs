@@ -10,4 +10,7 @@ public interface ICellView
     void Refresh(CellState state);
 
     event Action<CellIndex> Clicked;
+    event Action<CellIndex> PointerDown;
+    event Action<CellIndex> PointerEntered;
+    event Action<CellIndex> PointerUp;
 }
