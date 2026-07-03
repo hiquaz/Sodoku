@@ -9,22 +9,29 @@ public class BoardView : MonoBehaviour
     [SerializeField] private RectTransform boardRoot;
     [SerializeField] private GridLayoutGroup grid;
 
-    private CellView[,] cells;
+    private CellView[] cells;
+    private int width;
+    private int height;
 
     public event Action<CellIndex> CellClicked;
 
     public void Initialize(LevelData levelData)
     {
+        if (levelData == null)
+            throw new ArgumentNullException(nameof(levelData));
+
         Clear();
 
-        cells = new CellView[levelData.Height, levelData.Width];
+        width = levelData.Width;
+        height = levelData.Height;
+        cells = new CellView[width * height];
 
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = levelData.Width;
+        grid.constraintCount = width;
 
-        for (int y = 0; y < levelData.Height; y++)
+        for (var y = 0; y < height; y++)
         {
-            for (int x = 0; x < levelData.Width; x++)
+            for (var x = 0; x < width; x++)
             {
                 var cell = Instantiate(cellPrefab, boardRoot);
 
@@ -34,18 +41,25 @@ public class BoardView : MonoBehaviour
 
                 cell.Clicked += OnCellClicked;
 
-                cells[y, x] = cell;
+                cells[index.ToFlatIndex(width)] = cell;
             }
         }
     }
 
     public void Refresh(BoardState boardState)
     {
-        for (int y = 0; y < boardState.Height; y++)
+        if (boardState == null)
+            throw new ArgumentNullException(nameof(boardState));
+        if (cells == null)
+            throw new InvalidOperationException("BoardView must be initialized before refresh.");
+        if (boardState.Width != width || boardState.Height != height)
+            throw new ArgumentException("BoardState dimensions do not match the initialized board.");
+
+        for (var y = 0; y < boardState.Height; y++)
         {
-            for (int x = 0; x < boardState.Width; x++)
+            for (var x = 0; x < boardState.Width; x++)
             {
-                cells[y, x].Refresh(boardState.GetCell(x, y));
+                cells[y * width + x].Refresh(boardState.GetCell(x, y));
             }
         }
     }
@@ -71,6 +85,8 @@ public class BoardView : MonoBehaviour
         }
 
         cells = null;
+        width = 0;
+        height = 0;
     }
 
     private void OnDestroy()

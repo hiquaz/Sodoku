@@ -1,6 +1,4 @@
 ﻿using Meowdoku.Application;
-using Meowdoku.Domain;
-using Meowdoku.Domain.Rules;
 using UnityEngine;
 
 public class GameBootstrap : MonoBehaviour
@@ -12,36 +10,24 @@ public class GameBootstrap : MonoBehaviour
 
     private void Awake()
     {
-        var levelData = CreateLevelData();
-        var session = CreatePuzzleSession(levelData);
+        var puzzleDefinition = LevelAssetConverter.ToPuzzleDefinition(levelAsset);
+        ValidatePuzzleDefinition(puzzleDefinition);
+
+        var session = PuzzleSessionFactory.Create(puzzleDefinition);
 
         boardPresenter.Initialize(session);
     }
 
-    private LevelData CreateLevelData()
+    private static void ValidatePuzzleDefinition(Meowdoku.Domain.PuzzleDefinition puzzleDefinition)
     {
-        return new LevelData(
-            levelAsset.width,
-            levelAsset.height,
-            levelAsset.regions);
-    }
-
-    private PuzzleSession CreatePuzzleSession(LevelData level)
-    {
-        var rules = new IRule[]
-        {
-            new RowRule(),
-            new ColumnRule(),
-            new RegionRule(),
-            new AdjacentRule()
-        };
-
+        var rules = System.Linq.Enumerable.ToArray(PuzzleSessionFactory.DefaultRules());
         var ruleEngine = new RuleEngine(rules);
+        var validator = new LevelValidator(ruleEngine);
+        var result = validator.Validate(puzzleDefinition);
 
-        var history = new CommandHistory();
+        if (result.IsValid)
+            return;
 
-        var validator = new PlacementValidator(rules);
-
-        return new PuzzleSession(level, validator, ruleEngine);
+        Debug.LogWarning($"Level validation found {result.Errors.Count} issue(s):\n{string.Join("\n", result.Errors)}");
     }
 }

@@ -112,14 +112,61 @@ namespace Meowdoku.Tests
     }
 
     [Test]
-    public void IsWin_ReturnsTrue_WhenEachRowHasExactlyOneCat()
+    public void RowRule_DoesNotRequireEveryRowToHaveCat()
     {
         var level = CreateLevel(3, 3);
+        var state = new BoardState(3, 3);
+
+        var result = new RowRule().Evaluate(level, state);
+
+        Assert.That(result.Violations, Is.Empty);
+    }
+
+    [Test]
+    public void ColumnRule_DoesNotRequireEveryColumnToHaveCat()
+    {
+        var level = CreateLevel(3, 3);
+        var state = new BoardState(3, 3);
+
+        var result = new ColumnRule().Evaluate(level, state);
+
+        Assert.That(result.Violations, Is.Empty);
+    }
+
+    [Test]
+    public void IsWin_ReturnsTrue_WhenDefaultRulesAreSatisfied()
+    {
+        var level = CreateLevel(4, 4);
         var session = PuzzleSessionFactory.Create(level);
 
-        session.TryPlaceCat(0, 0);
-        session.TryPlaceCat(1, 1);
-        session.TryPlaceCat(2, 2);
+        session.TryPlaceCat(1, 0);
+        session.TryPlaceCat(3, 1);
+        session.TryPlaceCat(0, 2);
+        session.TryPlaceCat(2, 3);
+
+        Assert.That(session.IsWin(), Is.True);
+    }
+
+    [Test]
+    public void IsWin_UsesStoredSolution_WhenPuzzleDefinitionIsProvided()
+    {
+        var level = CreateLevel(4, 4);
+        var solution = new LevelSolution(4, 4, new[]
+        {
+            new CellIndex(1, 0),
+            new CellIndex(3, 1),
+            new CellIndex(0, 2),
+            new CellIndex(2, 3)
+        });
+        var session = PuzzleSessionFactory.Create(new PuzzleDefinition(level, solution));
+
+        session.TryPlaceCat(1, 0);
+        session.TryPlaceCat(3, 1);
+        session.TryPlaceCat(0, 2);
+
+        Assert.That(session.IsWin(), Is.False);
+
+        session.TryPlaceCat(2, 3);
 
         Assert.That(session.IsWin(), Is.True);
     }
@@ -137,8 +184,11 @@ namespace Meowdoku.Tests
     private static LevelData CreateLevel(int width, int height)
     {
         var regionIds = new int[width * height];
-        for (var i = 0; i < regionIds.Length; i++)
-            regionIds[i] = i;
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+                regionIds[y * width + x] = y;
+        }
 
         return new LevelData(width, height, regionIds);
     }

@@ -33,9 +33,11 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler
 
     public void Refresh(CellState state)
     {
-        catIcon.gameObject.SetActive(state == CellState.Cat);
+        if (catIcon != null)
+            catIcon.gameObject.SetActive(state == CellState.Cat);
 
-        crossIcon.gameObject.SetActive(state == CellState.Cross);
+        if (crossIcon != null)
+            crossIcon.gameObject.SetActive(state == CellState.Cross);
     }
 
     private void OnClicked()

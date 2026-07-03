@@ -11,8 +11,15 @@ public class BoardPresenter : MonoBehaviour
 
     public void Initialize(PuzzleSession puzzleSession)
     {
-        session = puzzleSession;
+        if (puzzleSession == null)
+            throw new System.ArgumentNullException(nameof(puzzleSession));
+        if (boardView == null)
+            throw new System.InvalidOperationException("BoardView reference is missing.");
 
+        if (session != null)
+            boardView.CellClicked -= OnCellClicked;
+
+        session = puzzleSession;
         boardView.Initialize(session.Level);
 
         boardView.CellClicked += OnCellClicked;
@@ -22,7 +29,8 @@ public class BoardPresenter : MonoBehaviour
 
     private void OnDestroy()
     {
-        boardView.CellClicked -= OnCellClicked;
+        if (boardView != null)
+            boardView.CellClicked -= OnCellClicked;
     }
 
     private void OnCellClicked(CellIndex index)
