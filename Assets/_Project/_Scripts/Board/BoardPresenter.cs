@@ -39,14 +39,6 @@ public class BoardPresenter : MonoBehaviour
         UnsubscribeInput();
     }
 
-    private void Update()
-    {
-        if (inputController == null)
-            return;
-
-        inputController.Tick(Time.unscaledTime);
-    }
-
     public void Undo()
     {
         if (session == null)

@@ -4,17 +4,17 @@ using Meowdoku.Domain;
 
 public sealed class BoardInputController
 {
-    private const float DoubleTapSeconds = 0.28f;
+    private const float DoubleTapSeconds = 0.2f;
 
     private readonly List<CellIndex> dragCells = new List<CellIndex>();
     private readonly HashSet<CellIndex> dragCellSet = new HashSet<CellIndex>();
 
     private CellIndex pointerDownCell;
-    private CellIndex pendingTapCell;
-    private float pendingTapTime;
+    private CellIndex lastTapCell;
+    private float lastTapTime;
     private bool isPointerDown;
     private bool isDragging;
-    private bool hasPendingTap;
+    private bool hasLastTap;
     private bool hasStartedDrag;
     private CrossMarkMode dragMode;
 
@@ -73,21 +73,9 @@ public sealed class BoardInputController
         CrossDragCompleted?.Invoke();
     }
 
-    public void Tick(float time)
-    {
-        if (!hasPendingTap)
-            return;
-        if (time - pendingTapTime < DoubleTapSeconds)
-            return;
-
-        var cell = pendingTapCell;
-        hasPendingTap = false;
-        CellTapped?.Invoke(cell);
-    }
-
     public void Cancel()
     {
-        hasPendingTap = false;
+        hasLastTap = false;
         Reset();
     }
 
@@ -106,27 +94,26 @@ public sealed class BoardInputController
             return;
 
         hasStartedDrag = true;
+        hasLastTap = false;
         CrossDragStarted?.Invoke(dragMode);
         CrossDragCellEntered?.Invoke(pointerDownCell);
     }
 
     private void RegisterTap(CellIndex index, float time)
     {
-        if (hasPendingTap
-            && pendingTapCell == index
-            && time - pendingTapTime <= DoubleTapSeconds)
+        if (hasLastTap
+            && lastTapCell == index
+            && time - lastTapTime <= DoubleTapSeconds)
         {
-            hasPendingTap = false;
+            hasLastTap = false;
             CellDoubleTapped?.Invoke(index);
             return;
         }
 
-        if (hasPendingTap)
-            CellTapped?.Invoke(pendingTapCell);
-
-        pendingTapCell = index;
-        pendingTapTime = time;
-        hasPendingTap = true;
+        lastTapCell = index;
+        lastTapTime = time;
+        hasLastTap = true;
+        CellTapped?.Invoke(index);
     }
 
     private void Reset()
