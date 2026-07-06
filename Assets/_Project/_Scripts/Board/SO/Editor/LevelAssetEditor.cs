@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Meowdoku.Application;
+using Meowdoku.Application.Generation;
+using Meowdoku.Application.Solving;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,6 +11,7 @@ public sealed class LevelAssetEditor : Editor
 {
     private const float CellSize = 34f;
     private const float CellGap = 2f;
+
 
     private static readonly Color[] RegionPalette =
     {
@@ -30,6 +33,10 @@ public sealed class LevelAssetEditor : Editor
     private Vector2 scrollPosition;
     private bool hasValidationResult;
     private List<string> validationErrors = new List<string>();
+    private DifficultyRating difficultyRating;
+    private string difficultyError = string.Empty;
+    private int demoCatCount = 5;
+    private int demoSeed;
 
     private void OnEnable()
     {
@@ -54,6 +61,8 @@ public sealed class LevelAssetEditor : Editor
 
         DrawToolbar();
         DrawGrid();
+        DrawGeneration();
+        DrawDifficulty();
         DrawValidation();
 
         serializedObject.ApplyModifiedProperties();
@@ -153,6 +162,123 @@ public sealed class LevelAssetEditor : Editor
 
         EditorUtility.SetDirty(asset);
         currentEvent.Use();
+    }
+
+
+    private void DrawGeneration()
+    {
+        EditorGUILayout.Space(8f);
+        EditorGUILayout.LabelField("Demo Generation", EditorStyles.boldLabel);
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            demoCatCount = Mathf.Max(1, EditorGUILayout.IntField("Cat Count", demoCatCount));
+            demoSeed = EditorGUILayout.IntField("Seed", demoSeed);
+        }
+
+        if (!GUILayout.Button("Generate Demo"))
+            return;
+
+        GenerateDemoLevel();
+    }
+
+    private void GenerateDemoLevel()
+    {
+        var asset = (LevelAsset)target;
+        NormalizeAsset();
+
+        var generator = new DemoLevelGenerator();
+        var request = new LevelGenerationRequest(asset.width, asset.height, demoCatCount, demoSeed);
+        var result = generator.Generate(request);
+
+        if (!result.Success)
+        {
+            validationErrors = new List<string> { result.Error };
+            hasValidationResult = true;
+            return;
+        }
+
+        Undo.RecordObject(asset, "Generate Demo Level");
+        ApplyPuzzleDefinition(asset, result.PuzzleDefinition);
+        EditorUtility.SetDirty(asset);
+        ValidateLevel();
+        RateDifficulty();
+    }
+
+    private static void ApplyPuzzleDefinition(LevelAsset asset, Meowdoku.Domain.PuzzleDefinition puzzleDefinition)
+    {
+        asset.width = puzzleDefinition.Level.Width;
+        asset.height = puzzleDefinition.Level.Height;
+
+        var count = asset.width * asset.height;
+        if (asset.cells == null || asset.cells.Length != count)
+            Array.Resize(ref asset.cells, count);
+        if (asset.regions == null || asset.regions.Length != count)
+            Array.Resize(ref asset.regions, count);
+
+        for (var i = 0; i < count; i++)
+        {
+            if (asset.cells[i] == null)
+                asset.cells[i] = new LevelCellData();
+
+            var regionId = puzzleDefinition.Level.RegionIds[i];
+            asset.cells[i].regionId = regionId;
+            asset.cells[i].hasCat = false;
+            asset.regions[i] = regionId;
+        }
+
+        foreach (var cat in puzzleDefinition.Solution.CatPositions)
+            asset.cells[cat.ToFlatIndex(asset.width)].hasCat = true;
+    }
+
+
+    private void DrawDifficulty()
+    {
+        EditorGUILayout.Space(8f);
+        EditorGUILayout.LabelField("Difficulty", EditorStyles.boldLabel);
+
+        if (GUILayout.Button("Rate Difficulty"))
+            RateDifficulty();
+
+        if (!string.IsNullOrEmpty(difficultyError))
+        {
+            EditorGUILayout.HelpBox(difficultyError, MessageType.Warning);
+            return;
+        }
+
+        if (difficultyRating == null)
+        {
+            EditorGUILayout.HelpBox("Difficulty has not been rated yet.", MessageType.None);
+            return;
+        }
+
+        EditorGUILayout.LabelField("Level", difficultyRating.Level.ToString());
+        EditorGUILayout.LabelField("Score", difficultyRating.Score.ToString());
+        EditorGUILayout.LabelField("Solutions", difficultyRating.SolutionCount.ToString());
+        EditorGUILayout.LabelField("Steps", difficultyRating.Steps.Count.ToString());
+
+        var stepCount = Mathf.Min(8, difficultyRating.Steps.Count);
+        for (var i = 0; i < stepCount; i++)
+        {
+            var step = difficultyRating.Steps[i];
+            EditorGUILayout.LabelField($"{i + 1}. {step.Technique}", step.Message);
+        }
+    }
+
+    private void RateDifficulty()
+    {
+        try
+        {
+            var definition = LevelAssetConverter.ToPuzzleDefinition((LevelAsset)target);
+            var rater = new PuzzleDifficultyRater(new PuzzleSolutionCounter());
+            difficultyRating = rater.Rate(definition);
+            difficultyError = string.Empty;
+        }
+        catch (Exception exception)
+        {
+            difficultyRating = null;
+            difficultyError = exception.Message;
+        }
     }
 
     private void DrawValidation()
@@ -257,3 +383,9 @@ public sealed class LevelAssetEditor : Editor
         return style;
     }
 }
+
+
+
+
+
+
