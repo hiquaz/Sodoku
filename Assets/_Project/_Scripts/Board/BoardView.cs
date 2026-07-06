@@ -84,9 +84,40 @@ public class BoardView : MonoBehaviour
         }
     }
 
+    public void PlayTapFeedback(CellIndex index, CellState state)
+    {
+        var cell = GetCell(index);
+        if (cell != null)
+            cell.PlayTapFeedback(state);
+    }
+
+    public void PlayCatFeedback(CellIndex index)
+    {
+        var cell = GetCell(index);
+        if (cell != null)
+            cell.PlayCatFeedback();
+    }
+
+    public void PlayWrongFeedback(CellIndex index)
+    {
+        var cell = GetCell(index);
+        if (cell != null)
+            cell.PlayWrongFeedback();
+    }
+
     private void OnCellClicked(CellIndex index)
     {
         CellClicked?.Invoke(index);
+    }
+
+    private CellView GetCell(CellIndex index)
+    {
+        if (cells == null)
+            return null;
+        if (index.X < 0 || index.X >= width || index.Y < 0 || index.Y >= height)
+            return null;
+
+        return cells[index.ToFlatIndex(width)];
     }
 
     private void OnCellPointerDown(CellIndex index)

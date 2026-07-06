@@ -8,6 +8,14 @@ public class BoardPresenter : MonoBehaviour
     private BoardView boardView;
     [SerializeField]
     private HUDMessageView messageView;
+    [SerializeField]
+    private AudioSource feedbackAudio;
+    [SerializeField]
+    private AudioClip tapClip;
+    [SerializeField]
+    private AudioClip wrongClip;
+    [SerializeField]
+    private AudioClip catClip;
 
     private PuzzleSession session;
     private BoardInputController inputController;
@@ -115,6 +123,8 @@ public class BoardPresenter : MonoBehaviour
             return;
 
         RefreshBoard();
+        boardView.PlayTapFeedback(index, session.State.GetCell(index.X, index.Y));
+        PlayFeedbackSound(tapClip);
     }
 
     private void OnCellDoubleTapped(CellIndex index)
@@ -126,8 +136,21 @@ public class BoardPresenter : MonoBehaviour
             || result == CellCheckResult.AlreadyRevealedCat)
             RefreshBoard();
 
+        if (result == CellCheckResult.CorrectCat)
+        {
+            boardView.PlayCatFeedback(index);
+            PlayFeedbackSound(catClip);
+        }
+
+        if (result == CellCheckResult.AlreadyRevealedCat)
+            boardView.PlayCatFeedback(index);
+
         if (result == CellCheckResult.WrongCell)
+        {
+            boardView.PlayWrongFeedback(index);
+            PlayFeedbackSound(wrongClip);
             ShowMessage("Chon sai");
+        }
 
         if (session.IsWin())
         {
@@ -148,6 +171,8 @@ public class BoardPresenter : MonoBehaviour
             return;
 
         RefreshBoard();
+        boardView.PlayTapFeedback(index, session.State.GetCell(index.X, index.Y));
+        PlayFeedbackSound(tapClip);
     }
 
     private void OnCrossDragCompleted()
@@ -169,5 +194,13 @@ public class BoardPresenter : MonoBehaviour
         }
 
         Debug.Log(message);
+    }
+
+    private void PlayFeedbackSound(AudioClip clip)
+    {
+        if (feedbackAudio == null || clip == null)
+            return;
+
+        feedbackAudio.PlayOneShot(clip);
     }
 }

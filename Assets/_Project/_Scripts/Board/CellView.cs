@@ -1,9 +1,10 @@
-﻿using System;
+using System;
+using System.Collections;
 using Meowdoku.Domain;
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerUpHandler
 {
@@ -14,6 +15,22 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
 
     [Header("Optional")]
     [SerializeField] private TMP_Text debugText;
+
+    [Header("Feedback")]
+    [SerializeField] private float pressScale = 0.94f;
+    [SerializeField] private float tapPopScale = 1.08f;
+    [SerializeField] private float catPopScale = 1.18f;
+    [SerializeField] private float feedbackDuration = 0.12f;
+    [SerializeField] private float wrongShakeDistance = 10f;
+    [SerializeField] private Color wrongFlashColor = new Color(1f, 0.32f, 0.32f);
+
+    private RectTransform rectTransform;
+    private Vector3 baseScale;
+    private Vector2 baseAnchoredPosition;
+    private Color baseBackgroundColor = Color.white;
+    private Coroutine scaleRoutine;
+    private Transform scaleRoutineTarget;
+    private Coroutine wrongRoutine;
 
     public CellIndex Index { get; private set; }
 
@@ -28,14 +45,18 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
     public void Initialize(CellIndex index, Color backgroundColor)
     {
         Index = index;
+        rectTransform = transform as RectTransform;
+        baseScale = transform.localScale;
+        baseBackgroundColor = backgroundColor;
+
+        if (rectTransform != null)
+            baseAnchoredPosition = rectTransform.anchoredPosition;
 
         if (background != null)
             background.color = backgroundColor;
 
         if (debugText != null)
-        {
             debugText.text = $"{index.X},{index.Y}";
-        }
 
         Refresh(CellState.Empty);
     }
@@ -47,6 +68,34 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
 
         if (crossIcon != null)
             crossIcon.gameObject.SetActive(state == CellState.Cross);
+    }
+
+    public void PlayTapFeedback(CellState state)
+    {
+        var target = state == CellState.Cat ? catIcon : crossIcon;
+        PlayScaleFeedback(target != null && target.gameObject.activeSelf ? target.transform : transform, tapPopScale);
+    }
+
+    public void PlayCatFeedback()
+    {
+        PlayScaleFeedback(catIcon != null ? catIcon.transform : transform, catPopScale);
+    }
+
+    public void PlayWrongFeedback()
+    {
+        if (wrongRoutine != null)
+        {
+            StopCoroutine(wrongRoutine);
+            if (rectTransform != null)
+                rectTransform.anchoredPosition = baseAnchoredPosition;
+            if (background != null)
+                background.color = baseBackgroundColor;
+        }
+
+        if (rectTransform != null)
+            baseAnchoredPosition = rectTransform.anchoredPosition;
+
+        wrongRoutine = StartCoroutine(WrongFeedbackRoutine());
     }
 
     private void OnClicked()
@@ -64,6 +113,7 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        PlayScaleFeedback(transform, pressScale);
         PointerDown?.Invoke(Index);
     }
 
@@ -75,5 +125,97 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
     public void OnPointerUp(PointerEventData eventData)
     {
         PointerUp?.Invoke(Index);
+    }
+
+    private void PlayScaleFeedback(Transform target, float peakScale)
+    {
+        if (target == null)
+            return;
+        if (scaleRoutine != null)
+        {
+            StopCoroutine(scaleRoutine);
+            ResetScaleTarget(scaleRoutineTarget);
+        }
+
+        scaleRoutineTarget = target;
+        scaleRoutine = StartCoroutine(ScaleRoutine(target, peakScale));
+    }
+
+    private IEnumerator ScaleRoutine(Transform target, float peakScale)
+    {
+        var startScale = target.localScale;
+        var targetBaseScale = target == transform ? baseScale : Vector3.one;
+        var peak = targetBaseScale * peakScale;
+        var halfDuration = feedbackDuration * 0.5f;
+
+        yield return ScaleBetween(target, startScale, peak, halfDuration);
+        yield return ScaleBetween(target, peak, targetBaseScale, halfDuration);
+
+        target.localScale = targetBaseScale;
+        scaleRoutine = null;
+        scaleRoutineTarget = null;
+    }
+
+    private void ResetScaleTarget(Transform target)
+    {
+        if (target == null)
+            return;
+
+        target.localScale = target == transform ? baseScale : Vector3.one;
+    }
+
+    private static IEnumerator ScaleBetween(Transform target, Vector3 from, Vector3 to, float duration)
+    {
+        if (duration <= 0f)
+        {
+            target.localScale = to;
+            yield break;
+        }
+
+        var elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            var t = Mathf.Clamp01(elapsed / duration);
+            target.localScale = Vector3.LerpUnclamped(from, to, EaseOutBack(t));
+            yield return null;
+        }
+    }
+
+    private IEnumerator WrongFeedbackRoutine()
+    {
+        var originalColor = background != null ? background.color : baseBackgroundColor;
+        var elapsed = 0f;
+        var duration = feedbackDuration * 2.2f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            var t = Mathf.Clamp01(elapsed / duration);
+            var shake = Mathf.Sin(t * Mathf.PI * 5f) * (1f - t) * wrongShakeDistance;
+
+            if (rectTransform != null)
+                rectTransform.anchoredPosition = baseAnchoredPosition + new Vector2(shake, 0f);
+
+            if (background != null)
+                background.color = Color.Lerp(wrongFlashColor, originalColor, t);
+
+            yield return null;
+        }
+
+        if (rectTransform != null)
+            rectTransform.anchoredPosition = baseAnchoredPosition;
+        if (background != null)
+            background.color = originalColor;
+
+        wrongRoutine = null;
+    }
+
+    private static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        var x = t - 1f;
+        return 1f + c3 * x * x * x + c1 * x * x;
     }
 }
