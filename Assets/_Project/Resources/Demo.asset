@@ -14,30 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelAsset
   width: 5
   height: 5
-  regions: 01000000010000000300000003000000020000000000000000000000030000000300000002000000000000000000000003000000030000000200000000000000040000000400000003000000020000000000000004000000040000000400000002000000
+  regions: 03000000030000000300000001000000010000000300000003000000020000000100000000000000030000000300000002000000000000000000000003000000040000000400000000000000000000000400000004000000040000000400000004000000
   cells:
+  - regionId: 3
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  - regionId: 1
+    hasCat: 1
   - regionId: 1
     hasCat: 0
+  - regionId: 3
+    hasCat: 1
+  - regionId: 3
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
   - regionId: 1
-    hasCat: 1
-  - regionId: 3
     hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 2
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
-    hasCat: 1
-  - regionId: 2
-    hasCat: 0
-  - regionId: 0
-    hasCat: 1
   - regionId: 0
     hasCat: 0
   - regionId: 3
@@ -45,24 +41,28 @@ MonoBehaviour:
   - regionId: 3
     hasCat: 0
   - regionId: 2
-    hasCat: 0
+    hasCat: 1
   - regionId: 0
     hasCat: 0
-  - regionId: 4
-    hasCat: 0
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
   - regionId: 3
     hasCat: 0
-  - regionId: 2
-    hasCat: 1
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
   - regionId: 0
     hasCat: 0
+  - regionId: 0
+    hasCat: 1
   - regionId: 4
     hasCat: 0
   - regionId: 4
     hasCat: 1
   - regionId: 4
     hasCat: 0
-  - regionId: 2
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
     hasCat: 0

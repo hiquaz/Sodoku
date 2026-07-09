@@ -26,6 +26,8 @@ namespace Meowdoku.Application.Solving
             var solvedRegions = new HashSet<int>();
             var eliminated = new HashSet<CellIndex>();
             var regions = BuildRegions(puzzleDefinition.Level);
+            var initialCandidateCount = CountInitialCandidates(regions);
+            var initialObviousMoveCount = CountInitialObviousMoves(regions);
             var progress = true;
             var usedMediumTechnique = false;
 
@@ -87,17 +89,90 @@ namespace Meowdoku.Application.Solving
                     new CellIndex(0, 0),
                     "Logical rater stalled; search or stronger techniques are required."));
 
-                return new DifficultyRating(DifficultyLevel.Hard, 1000 + steps.Count, solutionCount, steps);
+                var hardScore = CalculateScore(
+                    regions.Count,
+                    initialCandidateCount,
+                    initialObviousMoveCount,
+                    steps.Count,
+                    true,
+                    true);
+
+                return new DifficultyRating(
+                    DifficultyLevel.Hard,
+                    hardScore,
+                    solutionCount,
+                    steps,
+                    initialCandidateCount,
+                    initialObviousMoveCount,
+                    true);
             }
 
-            var score = steps.Count * 10 + (usedMediumTechnique ? 40 : 0);
-            var level = usedMediumTechnique || steps.Count > 8
+            var score = CalculateScore(
+                regions.Count,
+                initialCandidateCount,
+                initialObviousMoveCount,
+                steps.Count,
+                usedMediumTechnique,
+                false);
+            var level = usedMediumTechnique || score >= 6
                 ? DifficultyLevel.Medium
                 : DifficultyLevel.Easy;
 
-            return new DifficultyRating(level, score, solutionCount, steps);
+            return new DifficultyRating(
+                level,
+                score,
+                solutionCount,
+                steps,
+                initialCandidateCount,
+                initialObviousMoveCount,
+                false);
         }
 
+
+        private static int CalculateScore(
+            int regionCount,
+            int initialCandidateCount,
+            int initialObviousMoveCount,
+            int logicalStepCount,
+            bool usedMediumTechnique,
+            bool searchRequired)
+        {
+            var averageCandidates = regionCount == 0 ? 0 : initialCandidateCount / regionCount;
+            var nonObviousRegions = Math.Max(0, regionCount - initialObviousMoveCount);
+
+            var score = 1;
+            score += averageCandidates / 2;
+            score += nonObviousRegions / 3;
+            score += logicalStepCount / 2;
+
+            if (usedMediumTechnique)
+                score += 1;
+            if (searchRequired)
+                score += 3;
+
+            return Math.Max(1, score);
+        }
+
+        private static int CountInitialCandidates(IReadOnlyDictionary<int, List<CellIndex>> regions)
+        {
+            var count = 0;
+            foreach (var pair in regions)
+                count += pair.Value.Count;
+
+            return count;
+        }
+
+        private static int CountInitialObviousMoves(IReadOnlyDictionary<int, List<CellIndex>> regions)
+        {
+            var count = 0;
+            foreach (var pair in regions)
+            {
+                if (pair.Value.Count == 1)
+                    count++;
+            }
+
+            return count;
+        }
         private static bool TryApplyLockedLine(
             int sourceRegionId,
             IReadOnlyList<CellIndex> sourceCandidates,
@@ -205,3 +280,6 @@ namespace Meowdoku.Application.Solving
         }
     }
 }
+
+
+

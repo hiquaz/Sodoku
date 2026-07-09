@@ -115,11 +115,11 @@ namespace Meowdoku.Application.Generation
                 if (expandableRegions.Count == 0)
                     return false;
 
-                var chosenRegion = expandableRegions[random.Next(expandableRegions.Count)];
+                var choice = ChooseFrontierCell(width, cats, frontiers, expandableRegions, regionIds, random);
+                var chosenRegion = choice.RegionId;
                 var frontier = frontiers[chosenRegion];
-                var chosenCellIndex = random.Next(frontier.Count);
-                var cell = frontier[chosenCellIndex];
-                frontier.RemoveAt(chosenCellIndex);
+                var cell = choice.Cell;
+                frontier.Remove(cell);
 
                 if (regionIds[cell.ToFlatIndex(width)] != -1)
                     continue;
@@ -132,6 +132,86 @@ namespace Meowdoku.Application.Generation
             return true;
         }
 
+
+        private static FrontierChoice ChooseFrontierCell(
+            int width,
+            IReadOnlyList<CellIndex> cats,
+            IReadOnlyList<List<CellIndex>> frontiers,
+            IReadOnlyList<int> expandableRegions,
+            IReadOnlyList<int> regionIds,
+            Random random)
+        {
+            var weightedChoices = new List<FrontierChoice>();
+            var totalWeight = 0;
+
+            for (var i = 0; i < expandableRegions.Count; i++)
+            {
+                var regionId = expandableRegions[i];
+                var frontier = frontiers[regionId];
+
+                for (var j = 0; j < frontier.Count; j++)
+                {
+                    var cell = frontier[j];
+                    if (regionIds[cell.ToFlatIndex(width)] != -1)
+                        continue;
+
+                    var weight = 1 + CountConflictsWithOtherSolutionCats(cell, cats, regionId) * 4;
+                    totalWeight += weight;
+                    weightedChoices.Add(new FrontierChoice(regionId, cell, totalWeight));
+                }
+            }
+
+            if (weightedChoices.Count == 0)
+                return new FrontierChoice(expandableRegions[0], frontiers[expandableRegions[0]][0], 1);
+
+            var roll = random.Next(totalWeight);
+            for (var i = 0; i < weightedChoices.Count; i++)
+            {
+                if (roll < weightedChoices[i].CumulativeWeight)
+                    return weightedChoices[i];
+            }
+
+            return weightedChoices[weightedChoices.Count - 1];
+        }
+
+        private static int CountConflictsWithOtherSolutionCats(
+            CellIndex cell,
+            IReadOnlyList<CellIndex> cats,
+            int ownRegionId)
+        {
+            var conflicts = 0;
+            for (var i = 0; i < cats.Count; i++)
+            {
+                if (i == ownRegionId)
+                    continue;
+
+                var cat = cats[i];
+                if (cat.X == cell.X || cat.Y == cell.Y)
+                {
+                    conflicts++;
+                    continue;
+                }
+
+                if (Math.Abs(cat.X - cell.X) <= 1 && Math.Abs(cat.Y - cell.Y) <= 1)
+                    conflicts++;
+            }
+
+            return conflicts;
+        }
+
+        private readonly struct FrontierChoice
+        {
+            public int RegionId { get; }
+            public CellIndex Cell { get; }
+            public int CumulativeWeight { get; }
+
+            public FrontierChoice(int regionId, CellIndex cell, int cumulativeWeight)
+            {
+                RegionId = regionId;
+                Cell = cell;
+                CumulativeWeight = cumulativeWeight;
+            }
+        }
         private static void AddNeighbors(
             int width,
             int height,
@@ -175,5 +255,6 @@ namespace Meowdoku.Application.Generation
         }
     }
 }
+
 
 
