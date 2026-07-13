@@ -1,4 +1,4 @@
-﻿using Meowdoku.Application;
+using System;
 using Meowdoku.Domain;
 using UnityEngine;
 
@@ -17,54 +17,95 @@ public class BoardPresenter : MonoBehaviour
     [SerializeField]
     private AudioClip catClip;
 
-    private PuzzleSession session;
     private BoardInputController inputController;
+    private BoardState currentState;
 
-    public void Initialize(PuzzleSession puzzleSession)
+    public event Action<CellIndex> CellTapped;
+    public event Action<CellIndex> CellDoubleTapped;
+    public event Action<CrossMarkMode> CrossDragStarted;
+    public event Action<CellIndex> CrossDragCellEntered;
+    public event Action CrossDragCompleted;
+    public event Action UndoRequested;
+    public event Action RedoRequested;
+
+    public void Initialize(LevelData levelData)
     {
-        if (puzzleSession == null)
-            throw new System.ArgumentNullException(nameof(puzzleSession));
+        if (levelData == null)
+            throw new ArgumentNullException(nameof(levelData));
         if (boardView == null)
-            throw new System.InvalidOperationException("BoardView reference is missing.");
+            throw new InvalidOperationException("BoardView reference is missing.");
 
-        if (session != null)
+        if (inputController != null)
             UnsubscribeInput();
 
-        session = puzzleSession;
+        currentState = null;
         inputController = new BoardInputController();
-        boardView.Initialize(session.Level);
+        boardView.Initialize(levelData);
 
         SubscribeInput();
-
-        RefreshBoard();
     }
 
     private void OnDestroy()
     {
-        if (session != null)
-            session.CancelCrossBatch();
-
         UnsubscribeInput();
     }
 
+    [ContextMenu("Undo")]
     public void Undo()
     {
-        if (session == null)
-            return;
-
-        var result = session.TryUndo();
-        if (result == MoveResult.Success)
-            RefreshBoard();
+        UndoRequested?.Invoke();
     }
 
+    [ContextMenu("Redo")]
     public void Redo()
     {
-        if (session == null)
+        RedoRequested?.Invoke();
+    }
+
+    public void Refresh(BoardState boardState)
+    {
+        if (boardState == null)
+            throw new ArgumentNullException(nameof(boardState));
+
+        currentState = boardState;
+        boardView.Refresh(boardState);
+    }
+
+    public void PlayTapFeedback(CellIndex index)
+    {
+        if (currentState == null)
             return;
 
-        var result = session.TryRedo();
-        if (result == MoveResult.Success)
-            RefreshBoard();
+        boardView.PlayTapFeedback(index, currentState.GetCell(index.X, index.Y));
+        PlayFeedbackSound(tapClip);
+    }
+
+    public void PlayCatFeedback(CellIndex index)
+    {
+        boardView.PlayCatFeedback(index);
+        PlayFeedbackSound(catClip);
+    }
+
+    public void PlayAlreadyRevealedCatFeedback(CellIndex index)
+    {
+        boardView.PlayCatFeedback(index);
+    }
+
+    public void PlayWrongFeedback(CellIndex index)
+    {
+        boardView.PlayWrongFeedback(index);
+        PlayFeedbackSound(wrongClip);
+    }
+
+    public void ShowMessage(string message)
+    {
+        if (messageView != null)
+        {
+            messageView.ShowMessage(message);
+            return;
+        }
+
+        Debug.Log(message);
     }
 
     private void SubscribeInput()
@@ -102,7 +143,10 @@ public class BoardPresenter : MonoBehaviour
 
     private void OnCellPointerDown(CellIndex index)
     {
-        inputController.OnCellPointerDown(index, session.State.GetCell(index.X, index.Y));
+        if (currentState == null)
+            return;
+
+        inputController.OnCellPointerDown(index, currentState.GetCell(index.X, index.Y));
     }
 
     private void OnCellPointerEntered(CellIndex index)
@@ -117,83 +161,27 @@ public class BoardPresenter : MonoBehaviour
 
     private void OnCellTapped(CellIndex index)
     {
-        var result = session.TryToggleCross(index.X, index.Y);
-
-        if (result != MoveResult.Success)
-            return;
-
-        RefreshBoard();
-        boardView.PlayTapFeedback(index, session.State.GetCell(index.X, index.Y));
-        PlayFeedbackSound(tapClip);
+        CellTapped?.Invoke(index);
     }
 
     private void OnCellDoubleTapped(CellIndex index)
     {
-        var result = session.TryCheckCell(index.X, index.Y);
-
-        if (result == CellCheckResult.CorrectCat
-            || result == CellCheckResult.WrongCell
-            || result == CellCheckResult.AlreadyRevealedCat)
-            RefreshBoard();
-
-        if (result == CellCheckResult.CorrectCat)
-        {
-            boardView.PlayCatFeedback(index);
-            PlayFeedbackSound(catClip);
-        }
-
-        if (result == CellCheckResult.AlreadyRevealedCat)
-            boardView.PlayCatFeedback(index);
-
-        if (result == CellCheckResult.WrongCell)
-        {
-            boardView.PlayWrongFeedback(index);
-            PlayFeedbackSound(wrongClip);
-            ShowMessage("Chon sai");
-        }
-
-        if (session.IsWin())
-        {
-            Debug.Log("WIN");
-        }
+        CellDoubleTapped?.Invoke(index);
     }
 
     private void OnCrossDragStarted(CrossMarkMode mode)
     {
-        session.BeginCrossBatch(mode);
+        CrossDragStarted?.Invoke(mode);
     }
 
     private void OnCrossDragCellEntered(CellIndex index)
     {
-        var result = session.TryApplyCrossInActiveBatch(index);
-
-        if (result != MoveResult.Success)
-            return;
-
-        RefreshBoard();
-        boardView.PlayTapFeedback(index, session.State.GetCell(index.X, index.Y));
-        PlayFeedbackSound(tapClip);
+        CrossDragCellEntered?.Invoke(index);
     }
 
     private void OnCrossDragCompleted()
     {
-        session.CommitCrossBatch();
-    }
-
-    private void RefreshBoard()
-    {
-        boardView.Refresh(session.State);
-    }
-
-    private void ShowMessage(string message)
-    {
-        if (messageView != null)
-        {
-            messageView.ShowMessage(message);
-            return;
-        }
-
-        Debug.Log(message);
+        CrossDragCompleted?.Invoke();
     }
 
     private void PlayFeedbackSound(AudioClip clip)

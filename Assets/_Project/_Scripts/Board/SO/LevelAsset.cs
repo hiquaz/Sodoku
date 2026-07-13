@@ -4,6 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Meowdoku/Level")]
 public class LevelAsset : ScriptableObject
 {
+    public string levelID;
     [Min(1)]
     public int width;
 
