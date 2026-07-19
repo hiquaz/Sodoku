@@ -20,6 +20,8 @@ public class BoardPresenter : MonoBehaviour
     private BoardInputController inputController;
     private BoardState currentState;
 
+    public bool InputEnabled { get; set; } = true;
+
     public event Action<CellIndex> CellTapped;
     public event Action<CellIndex> CellDoubleTapped;
     public event Action<CrossMarkMode> CrossDragStarted;
@@ -143,6 +145,8 @@ public class BoardPresenter : MonoBehaviour
 
     private void OnCellPointerDown(CellIndex index)
     {
+        if (!InputEnabled)
+            return;
         if (currentState == null)
             return;
 
@@ -151,11 +155,17 @@ public class BoardPresenter : MonoBehaviour
 
     private void OnCellPointerEntered(CellIndex index)
     {
+        if (!InputEnabled)
+            return;
+
         inputController.OnCellPointerEnter(index);
     }
 
     private void OnCellPointerUp(CellIndex index)
     {
+        if (!InputEnabled)
+            return;
+
         inputController.OnCellPointerUp(index, Time.unscaledTime);
     }
 

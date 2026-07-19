@@ -1,42 +1,36 @@
-﻿using System;
-using System.Linq;
 using UnityEngine;
 using Zenject;
 
 namespace Meowdoku.Runtime
 {
-    public class GameplayInstaller : MonoInstaller
+    public sealed class GameplayInstaller : MonoInstaller
     {
         [SerializeField] private BoardPresenter _boardPresenter;
-
-        private LevelAsset _currentLevelData;
+        [SerializeField] private HUDView _hudView;
+        [SerializeField] private GameplayPopupView _popupView;
 
         public override void InstallBindings()
         {
             Container.BindInstance(_boardPresenter);
+            BindOptionalSceneView(_hudView);
+            BindOptionalSceneView(_popupView);
 
-            BindLevelData();
+            var userDataRepository = new ES3UserDataRepository();
+            var levelSelectionService = new LevelSelectionService(userDataRepository);
+            var currentLevel = levelSelectionService.GetCurrentLevel();
 
+            Container.Bind<IUserDataRepository>().FromInstance(userDataRepository).AsSingle();
+            Container.Bind<ILevelSelectionService>().FromInstance(levelSelectionService).AsSingle();
+            Container.Bind<IGameplayScoreService>().To<GameplayScoreService>().AsSingle();
+            Container.BindInstance(currentLevel);
+            Container.BindInstance(new GameplayLevelContext(currentLevel, levelSelectionService.CurrentLevelIndex));
             Container.BindInterfacesAndSelfTo<GameController>().AsSingle().NonLazy();
         }
 
-        private void BindLevelData()
+        private void BindOptionalSceneView<T>(T view) where T : Component
         {
-            LevelAsset[] levels = Resources.LoadAll<LevelAsset>("LevelData");
-            if (levels == null || levels.Length == 0)
-            {
-                throw new Exception("No LevelAsset found in Resources/LevelData");
-            }
-            
-            int currentLevelIndex = LoadCurrentLevelIndex();
-            _currentLevelData = levels[Mathf.Clamp(currentLevelIndex, 0, levels.Length - 1)];
-            Container.BindInstance(_currentLevelData);
-        }
-
-        private int LoadCurrentLevelIndex()
-        {
-            // TO DO Change this to UserData
-            return PlayerPrefs.GetInt("CurrentLevelIndex", 1);
+            if (view != null)
+                Container.BindInstance(view).AsSingle();
         }
     }
 }
