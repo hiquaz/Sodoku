@@ -1,3 +1,8 @@
-public sealed partial class HomeController
+namespace Meowdoku.Home
 {
+    public class HomeController
+    {
+        
+    }
 }
+

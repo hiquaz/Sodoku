@@ -41,6 +41,11 @@ MonoBehaviour:
     - MCPForUnity.Runtime
     - Meowdoku.Application
     - Meowdoku.Domain
+    - UniTask
+    - UniTask.Addressables
+    - UniTask.DOTween
+    - UniTask.Linq
+    - UniTask.TextMeshPro
     - Zenject
     - Zenject-IntegrationTests
     - Zenject-IntegrationTests-Editor
