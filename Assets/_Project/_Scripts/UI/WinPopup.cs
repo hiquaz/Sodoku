@@ -322,13 +322,13 @@ public sealed partial class HomeController : MonoBehaviour
     [SerializeField] private HomeView homeView;
     [SerializeField] private int defaultPlayLevelIndex;
 
-    private IUserDataRepository userDataRepository;
+    private UserData userData;
     private ILevelSelectionService levelSelectionService;
 
     [Inject]
-    public void Construct(IUserDataRepository repository, ILevelSelectionService selectionService)
+    public void Construct(UserData data, ILevelSelectionService selectionService)
     {
-        userDataRepository = repository;
+        userData = data;
         levelSelectionService = selectionService;
     }
 
@@ -400,9 +400,9 @@ public sealed partial class HomeController : MonoBehaviour
 
     private void EnsureServices()
     {
-        if (userDataRepository == null)
-            userDataRepository = new ES3UserDataRepository();
+        if (userData == null)
+            userData = GameTool.LoadUserData();
         if (levelSelectionService == null)
-            levelSelectionService = new LevelSelectionService(userDataRepository);
+            levelSelectionService = new LevelSelectionService(userData);
     }
 }

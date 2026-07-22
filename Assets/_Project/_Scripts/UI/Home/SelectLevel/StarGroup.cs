@@ -12,10 +12,15 @@ public class StarGroup : MonoBehaviour
 
     public void SetStar(int star)
     {
+        star = Mathf.Clamp(star, 0, _stars.Length);
+
         for (int i = 0; i < _stars.Length; i++)
         {
-            _stars[i].enableStar.SetActive(i < star);
-            //_stars[i].disableStar.SetActive(i < star);
+            if (_stars[i].enableStar != null)
+                _stars[i].enableStar.SetActive(i < star);
+
+            if (_stars[i].disableStar != null)
+                _stars[i].disableStar.SetActive(i >= star);
         }
     }
 }

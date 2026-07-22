@@ -15,12 +15,9 @@ namespace Meowdoku.Runtime
             BindOptionalSceneView(_hudView);
             BindOptionalSceneView(_popupView);
 
-            var userDataRepository = new ES3UserDataRepository();
-            var levelSelectionService = new LevelSelectionService(userDataRepository);
+            var levelSelectionService = Container.Resolve<ILevelSelectionService>();
             var currentLevel = levelSelectionService.GetCurrentLevel();
 
-            Container.Bind<IUserDataRepository>().FromInstance(userDataRepository).AsSingle();
-            Container.Bind<ILevelSelectionService>().FromInstance(levelSelectionService).AsSingle();
             Container.Bind<IGameplayScoreService>().To<GameplayScoreService>().AsSingle();
             Container.BindInstance(currentLevel);
             Container.BindInstance(new GameplayLevelContext(currentLevel, levelSelectionService.CurrentLevelIndex));

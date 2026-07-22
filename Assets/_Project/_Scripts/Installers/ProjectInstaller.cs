@@ -11,5 +11,6 @@ public class ProjectInstaller : MonoInstaller
         
         _userData = GameTool.LoadUserData();
         Container.BindInstance(_userData).AsSingle();
+        Container.Bind<ILevelSelectionService>().To<LevelSelectionService>().AsSingle();
     }
 }

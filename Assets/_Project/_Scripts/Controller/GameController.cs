@@ -13,11 +13,10 @@ namespace Meowdoku.Runtime
         private readonly GameplayLevelContext _levelContext;
         private readonly BoardPresenter _boardPresenter;
         private readonly IGameplayScoreService _scoreService;
-        private readonly IUserDataRepository _userDataRepository;
         private readonly ILevelSelectionService _levelSelectionService;
 
         private PuzzleSession _session;
-        private UserData _userData;
+        private readonly UserData _userData;
         private bool _gameEnded;
 
         [Inject(Optional = true)] private HUDView _hudView;
@@ -27,19 +26,19 @@ namespace Meowdoku.Runtime
             GameplayLevelContext levelContext,
             BoardPresenter boardPresenter,
             IGameplayScoreService scoreService,
-            IUserDataRepository userDataRepository,
+            UserData userData,
             ILevelSelectionService levelSelectionService)
         {
             _levelContext = levelContext ?? throw new ArgumentNullException(nameof(levelContext));
             _boardPresenter = boardPresenter ?? throw new ArgumentNullException(nameof(boardPresenter));
             _scoreService = scoreService ?? throw new ArgumentNullException(nameof(scoreService));
-            _userDataRepository = userDataRepository ?? throw new ArgumentNullException(nameof(userDataRepository));
+            _userData = userData ?? throw new ArgumentNullException(nameof(userData));
             _levelSelectionService = levelSelectionService ?? throw new ArgumentNullException(nameof(levelSelectionService));
         }
 
         public void Initialize()
         {
-            _userData = _userDataRepository.Load();
+            _userData.CheckNullableObject();
             SubscribePopupView();
             CreateLevel();
         }
@@ -263,7 +262,7 @@ namespace Meowdoku.Runtime
                 _userData.highestUnlockedLevelIndex,
                 Mathf.Min(_levelContext.LevelIndex + 1, _levelSelectionService.LevelCount - 1));
             _userData.currentLevelIndex = _levelContext.LevelIndex;
-            _userDataRepository.Save(_userData);
+            GameTool.SaveUserData(_userData);
         }
 
         private void SaveAttemptProgress(GameplayScoreState scoreState)
@@ -273,7 +272,7 @@ namespace Meowdoku.Runtime
             progress.bestScore = Mathf.Max(progress.bestScore, scoreState.Score);
             progress.bestCombo = Mathf.Max(progress.bestCombo, scoreState.BestCombo);
             _userData.currentLevelIndex = _levelContext.LevelIndex;
-            _userDataRepository.Save(_userData);
+            GameTool.SaveUserData(_userData);
         }
 
         private static int CalculateTotalBestScore(UserData userData)
@@ -373,16 +372,17 @@ namespace Meowdoku.Runtime
 
     public sealed class LevelSelectionService : ILevelSelectionService
     {
-        private readonly IUserDataRepository _userDataRepository;
         private readonly LevelAsset[] _levels;
         private readonly UserData _userData;
 
         public int CurrentLevelIndex => Mathf.Clamp(_userData.currentLevelIndex, 0, LevelCount - 1);
         public int LevelCount => _levels.Length;
 
-        public LevelSelectionService(IUserDataRepository userDataRepository)
+        public LevelSelectionService(UserData userData)
         {
-            _userDataRepository = userDataRepository ?? throw new ArgumentNullException(nameof(userDataRepository));
+            _userData = userData ?? throw new ArgumentNullException(nameof(userData));
+            _userData.CheckNullableObject();
+
             _levels = Resources.LoadAll<LevelAsset>("LevelData")
                 .OrderBy(level => level.name)
                 .ToArray();
@@ -390,9 +390,12 @@ namespace Meowdoku.Runtime
             if (_levels.Length == 0)
                 throw new InvalidOperationException("No LevelAsset found in Resources/LevelData.");
 
-            _userData = _userDataRepository.Load();
             _userData.currentLevelIndex = CurrentLevelIndex;
-            _userDataRepository.Save(_userData);
+            _userData.highestUnlockedLevelIndex = Mathf.Clamp(
+                _userData.highestUnlockedLevelIndex,
+                0,
+                LevelCount - 1);
+            GameTool.SaveUserData(_userData);
         }
 
         public LevelAsset GetCurrentLevel()
@@ -407,7 +410,7 @@ namespace Meowdoku.Runtime
             _userData.highestUnlockedLevelIndex = Mathf.Max(
                 _userData.highestUnlockedLevelIndex,
                 _userData.currentLevelIndex);
-            _userDataRepository.Save(_userData);
+            GameTool.SaveUserData(_userData);
         }
 
         public bool HasNextLevel()

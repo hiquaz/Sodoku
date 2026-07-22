@@ -1,4 +1,5 @@
-﻿using TMPro;
+using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -10,10 +11,44 @@ namespace Meowdoku.Home
         [SerializeField] private StarGroup _starGroup;
         [SerializeField] private GameObject _lockIcon;
         [SerializeField] private GameObject _currentFrame;
-        
+
+        private int _levelIndex;
+        private bool _isLocked;
+        private Action<int> _clicked;
+
+        public void Setup(
+            int levelIndex,
+            bool isLocked,
+            bool isCurrent,
+            int stars,
+            Action<int> clicked)
+        {
+            _levelIndex = levelIndex;
+            _isLocked = isLocked;
+            _clicked = clicked;
+
+            if (_levelText != null)
+                _levelText.text = (levelIndex + 1).ToString();
+
+            if (_starGroup != null)
+                _starGroup.SetStar(stars);
+
+            SetActive(_lockIcon, isLocked);
+            SetActive(_currentFrame, isCurrent);
+        }
+
         public void OnPointerClick(PointerEventData eventData)
         {
-            
+            if (_isLocked)
+                return;
+
+            _clicked?.Invoke(_levelIndex);
+        }
+
+        private static void SetActive(GameObject target, bool active)
+        {
+            if (target != null)
+                target.SetActive(active);
         }
     }
 }
