@@ -35,6 +35,7 @@ namespace Meowdoku.Home
             {
                 _selectLevel.Initialize(_userData, _levelSelectionService);
                 _selectLevel.LevelSelected += PlayLevel;
+                _selectLevel.BackRequested += ShowHome;
             }
 
             RefreshHomeView();
@@ -51,7 +52,10 @@ namespace Meowdoku.Home
             }
 
             if (_selectLevel != null)
+            {
                 _selectLevel.LevelSelected -= PlayLevel;
+                _selectLevel.BackRequested -= ShowHome;
+            }
         }
 
         private void ContinueCurrentLevel()
@@ -82,7 +86,27 @@ namespace Meowdoku.Home
                 return;
 
             _homeView.SetCurrentLevel(_levelSelectionService.CurrentLevelIndex);
+            _homeView.SetTotalStars(CalculateTotalStars());
             _homeView.SetContinueInteractable(_levelSelectionService.LevelCount > 0);
+        }
+
+        private void ShowHome()
+        {
+            RefreshHomeView();
+            _uiController?.ShowHome();
+        }
+
+        private int CalculateTotalStars()
+        {
+            var total = 0;
+            if (_userData.levels != null)
+            {
+                for (var i = 0; i < _userData.levels.Count; i++)
+                    if (_userData.levels[i] != null)
+                        total += UnityEngine.Mathf.Clamp(_userData.levels[i].bestStars, 0, 3);
+            }
+            _userData.totalStars = total;
+            return total;
         }
 
         private static void LoadGameplay()

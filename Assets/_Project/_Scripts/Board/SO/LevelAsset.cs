@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using Meowdoku.Application;
 
 [CreateAssetMenu(menuName = "Meowdoku/Level")]
 public class LevelAsset : ScriptableObject
@@ -16,10 +17,18 @@ public class LevelAsset : ScriptableObject
 
     public LevelCellData[] cells;
 
+    [Header("Scoring")]
+    public GameplayScoringConfig scoring = new GameplayScoringConfig();
+
     private void OnValidate()
     {
         width = Mathf.Max(1, width);
         height = Mathf.Max(1, height);
+        scoring = scoring ?? new GameplayScoringConfig();
+        scoring.OneStarScore = Mathf.Max(0, scoring.OneStarScore);
+        scoring.TwoStarScore = Mathf.Max(scoring.OneStarScore, scoring.TwoStarScore);
+        scoring.ThreeStarScore = Mathf.Max(scoring.TwoStarScore, scoring.ThreeStarScore);
+        scoring.MaxMistakes = 3;
 
         var count = width * height;
         var previousCells = cells;

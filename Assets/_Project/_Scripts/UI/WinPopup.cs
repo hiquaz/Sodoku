@@ -21,6 +21,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
     [SerializeField] private Button restartButton;
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button nextButton;
+    [SerializeField] private Button failRetryButton;
     [SerializeField] private Button[] extraCloseButtons;
     [SerializeField] private Button[] extraHomeButtons;
     [SerializeField] private Button[] extraRestartButtons;
@@ -102,20 +103,26 @@ public sealed partial class GameplayPopupView : MonoBehaviour
         if (settingPopup == null)
             settingPopup = FindChild("PopupSetting");
         if (completePopup == null)
-            completePopup = FindChild("WinPopup") ?? FindChild("PopupComplete");
+            completePopup = FindChild("LevelCompleted") ?? FindChild("WinPopup") ?? FindChild("PopupComplete");
         if (failPopup == null)
-            failPopup = FindChild("FailPopup") ?? FindChild("PopupFail");
+            failPopup = FindChild("LevelFailed") ?? FindChild("FailPopup") ?? FindChild("PopupFail");
 
         openSettingButton = openSettingButton ?? FindButton("ButtonSetting");
-        closeSettingButton = closeSettingButton ?? FindButton("Button_Close");
-        homeButton = homeButton ?? FindButton("Button_Home");
-        restartButton = restartButton ?? FindButton("Button_Restart");
-        resumeButton = resumeButton ?? FindButton("Button_Resume");
-        nextButton = nextButton ?? FindButton("Button_Next");
-        extraCloseButtons = FindButtons("Button_Close", closeSettingButton);
-        extraHomeButtons = FindButtons("Button_Home", homeButton);
-        extraRestartButtons = FindButtons("Button_Restart", restartButton);
-        extraResumeButtons = FindButtons("Button_Resume", resumeButton);
+        closeSettingButton = closeSettingButton ?? FindButtonIn(settingPopup, "Button_Close");
+        homeButton = homeButton ?? FindButtonIn(completePopup, "Button_Home");
+        restartButton = restartButton ?? FindButtonIn(completePopup, "Button_Restart");
+        resumeButton = resumeButton ?? FindButtonIn(settingPopup, "Button_Resume");
+        nextButton = nextButton ?? FindButtonIn(completePopup, "Button_Next")
+            ?? FindButtonIn(completePopup, "Button_Resume");
+        failRetryButton = failRetryButton ?? FindButtonIn(failPopup, "Button_Resume");
+        extraCloseButtons = FindButtonsInPanels("Button_Close", closeSettingButton);
+        extraHomeButtons = FindButtonsInPanels("Button_Home", homeButton);
+        extraRestartButtons = FindButtonsInPanels("Button_Restart", restartButton);
+        extraResumeButtons = FindButtonsInPanels("Button_Resume", resumeButton, nextButton, failRetryButton);
+
+        resultTitleText = resultTitleText ?? FindTextIn(completePopup, "Text_Text");
+        resultScoreText = resultScoreText ?? FindTextIn(completePopup, "Text_Value");
+        resultStarsText = resultStarsText ?? FindTextIn(completePopup, "Text_Stars_Value");
     }
 
     private Button FindButton(string objectName)
@@ -124,7 +131,32 @@ public sealed partial class GameplayPopupView : MonoBehaviour
         return child != null ? child.GetComponent<Button>() : null;
     }
 
+    private static Button FindButtonIn(GameObject root, string objectName)
+    {
+        if (root == null)
+            return null;
+        var buttons = root.GetComponentsInChildren<Button>(true);
+        for (var i = 0; i < buttons.Length; i++)
+            if (buttons[i].name == objectName)
+                return buttons[i];
+        return null;
+    }
+
+    private static TMP_Text FindTextIn(GameObject root, string objectName)
+    {
+        if (root == null)
+            return null;
+        var texts = root.GetComponentsInChildren<TMP_Text>(true);
+        for (var i = 0; i < texts.Length; i++)
+            if (texts[i].name == objectName)
+                return texts[i];
+        return null;
+    }
+
     private Button[] FindButtons(string objectName, Button primary)
+        => FindButtons(objectName, primary, null, null);
+
+    private Button[] FindButtons(string objectName, Button primary, Button secondary, Button tertiary)
     {
         var buttons = new List<Button>();
         var transforms = GetComponentsInChildren<Transform>(true);
@@ -134,11 +166,44 @@ public sealed partial class GameplayPopupView : MonoBehaviour
                 continue;
 
             var button = transforms[i].GetComponent<Button>();
-            if (button != null && button != primary)
+            if (button != null && button != primary && button != secondary && button != tertiary)
                 buttons.Add(button);
         }
 
         return buttons.ToArray();
+    }
+
+    private Button[] FindButtonsInPanels(
+        string objectName,
+        Button primary,
+        Button secondary = null,
+        Button tertiary = null)
+    {
+        var buttons = new List<Button>();
+        AddButtonsFrom(settingPopup, objectName, buttons, primary, secondary, tertiary);
+        AddButtonsFrom(completePopup, objectName, buttons, primary, secondary, tertiary);
+        AddButtonsFrom(failPopup, objectName, buttons, primary, secondary, tertiary);
+        return buttons.ToArray();
+    }
+
+    private static void AddButtonsFrom(
+        GameObject root,
+        string objectName,
+        List<Button> buttons,
+        Button primary,
+        Button secondary,
+        Button tertiary)
+    {
+        if (root == null)
+            return;
+        var found = root.GetComponentsInChildren<Button>(true);
+        for (var i = 0; i < found.Length; i++)
+            if (found[i].name == objectName
+                && found[i] != primary
+                && found[i] != secondary
+                && found[i] != tertiary
+                && !buttons.Contains(found[i]))
+                buttons.Add(found[i]);
     }
 
     private GameObject FindChild(string objectName)
@@ -161,6 +226,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
         AddListener(restartButton, OnRestartRequested);
         AddListener(resumeButton, OnResumeRequested);
         AddListener(nextButton, OnNextLevelRequested);
+        AddListener(failRetryButton, OnRestartRequested);
         AddListeners(extraCloseButtons, OnSettingClosed);
         AddListeners(extraHomeButtons, OnHomeRequested);
         AddListeners(extraRestartButtons, OnRestartRequested);
@@ -175,6 +241,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
         RemoveListener(restartButton, OnRestartRequested);
         RemoveListener(resumeButton, OnResumeRequested);
         RemoveListener(nextButton, OnNextLevelRequested);
+        RemoveListener(failRetryButton, OnRestartRequested);
         RemoveListeners(extraCloseButtons, OnSettingClosed);
         RemoveListeners(extraHomeButtons, OnHomeRequested);
         RemoveListeners(extraRestartButtons, OnRestartRequested);

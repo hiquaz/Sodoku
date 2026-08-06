@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Meowdoku.Application;
 
 [Serializable]
 public sealed class UserData
@@ -7,6 +8,8 @@ public sealed class UserData
     public int currentLevelIndex;
     public int highestUnlockedLevelIndex;
     public int totalScore;
+    public int totalStars;
+    public int highestUnlockedChapterIndex;
     public bool soundEnabled = true;
     public bool musicEnabled = true;
     public float soundVolume = 1f;
@@ -42,13 +45,6 @@ public sealed class UserData
 }
 
 [Serializable]
-public sealed class LevelProgressData
+public sealed class LevelProgressData : LevelProgressRecord
 {
-    public string levelId;
-    public int levelIndex;
-    public bool completed;
-    public int bestScore;
-    public int bestStars;
-    public int bestCombo;
-    public int attempts;
 }

@@ -2,13 +2,14 @@ using System;
 using System.Linq;
 using Meowdoku.Application;
 using Meowdoku.Domain;
+using Meowdoku.Domain.Commands;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
 
 namespace Meowdoku.Runtime
 {
-    public sealed class GameController : IInitializable, IDisposable
+    public sealed class GameController : IInitializable, ITickable, IDisposable
     {
         private readonly GameplayLevelContext _levelContext;
         private readonly BoardPresenter _boardPresenter;
@@ -18,6 +19,7 @@ namespace Meowdoku.Runtime
         private PuzzleSession _session;
         private readonly UserData _userData;
         private bool _gameEnded;
+        private bool _isPaused;
 
         [Inject(Optional = true)] private HUDView _hudView;
         [Inject(Optional = true)] private GameplayPopupView _popupView;
@@ -56,8 +58,9 @@ namespace Meowdoku.Runtime
             ValidatePuzzleDefinition(puzzleDefinition);
 
             _gameEnded = false;
+            _isPaused = false;
             _session = PuzzleSessionFactory.Create(puzzleDefinition);
-            _scoreService.Reset(puzzleDefinition.Solution.CatPositions.Count);
+            _scoreService.Reset(puzzleDefinition.Solution.CatPositions.Count, _levelContext.LevelAsset.scoring);
 
             _boardPresenter.InputEnabled = true;
             _boardPresenter.Initialize(_session.Level);
@@ -65,6 +68,15 @@ namespace Meowdoku.Runtime
             RefreshBoard();
             RefreshHud();
             _popupView?.HideAll();
+        }
+
+        public void Tick()
+        {
+            if (!CanPlay() || _session.History.NextUndoType == CommandType.PlaceCat)
+                return;
+
+            _scoreService.Tick(Time.deltaTime);
+            RefreshHud();
         }
 
         private void SubscribeBoardPresenter()
@@ -122,7 +134,7 @@ namespace Meowdoku.Runtime
 
         private void Undo()
         {
-            if (!CanPlay())
+            if (!CanPlay() || _session.History.NextRedoType == CommandType.PlaceCat)
                 return;
 
             var result = _session.TryUndo();
@@ -224,9 +236,8 @@ namespace Meowdoku.Runtime
             _gameEnded = true;
             _boardPresenter.InputEnabled = false;
 
+            _scoreService.Complete();
             var state = _scoreService.State;
-            state.IsCompleted = true;
-            state.Stars = _scoreService.CalculateStars(true);
             SaveCompletedProgress(state);
             RefreshHud();
 
@@ -251,13 +262,10 @@ namespace Meowdoku.Runtime
         private void SaveCompletedProgress(GameplayScoreState scoreState)
         {
             var progress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
-            progress.completed = true;
-            progress.attempts++;
-            progress.bestScore = Mathf.Max(progress.bestScore, scoreState.Score);
-            progress.bestStars = Mathf.Max(progress.bestStars, scoreState.Stars);
-            progress.bestCombo = Mathf.Max(progress.bestCombo, scoreState.BestCombo);
+            LevelProgressUpdater.RecordCompleted(progress, scoreState);
 
-            _userData.totalScore = Mathf.Max(_userData.totalScore, CalculateTotalBestScore(_userData));
+            _userData.totalScore = CalculateTotalBestScore(_userData);
+            _userData.totalStars = CalculateTotalBestStars(_userData);
             _userData.highestUnlockedLevelIndex = Mathf.Max(
                 _userData.highestUnlockedLevelIndex,
                 Mathf.Min(_levelContext.LevelIndex + 1, _levelSelectionService.LevelCount - 1));
@@ -268,9 +276,7 @@ namespace Meowdoku.Runtime
         private void SaveAttemptProgress(GameplayScoreState scoreState)
         {
             var progress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
-            progress.attempts++;
-            progress.bestScore = Mathf.Max(progress.bestScore, scoreState.Score);
-            progress.bestCombo = Mathf.Max(progress.bestCombo, scoreState.BestCombo);
+            LevelProgressUpdater.RecordFailed(progress, scoreState);
             _userData.currentLevelIndex = _levelContext.LevelIndex;
             GameTool.SaveUserData(_userData);
         }
@@ -290,20 +296,38 @@ namespace Meowdoku.Runtime
             return total;
         }
 
+        private static int CalculateTotalBestStars(UserData userData)
+        {
+            var total = 0;
+            if (userData.levels == null)
+                return total;
+
+            for (var i = 0; i < userData.levels.Count; i++)
+            {
+                if (userData.levels[i] != null)
+                    total += Mathf.Clamp(userData.levels[i].bestStars, 0, 3);
+            }
+
+            return total;
+        }
+
         private void ShowSettings()
         {
+            _isPaused = true;
             _boardPresenter.InputEnabled = false;
             _popupView?.ShowSettings();
         }
 
         private void HideSettings()
         {
+            _isPaused = false;
             _popupView?.HideSettings();
             _boardPresenter.InputEnabled = !_gameEnded;
         }
 
         private void ResumeLevel()
         {
+            _isPaused = false;
             _popupView?.HideAll();
             _boardPresenter.InputEnabled = !_gameEnded;
         }
@@ -343,7 +367,7 @@ namespace Meowdoku.Runtime
         }
 
         private bool CanPlay()
-            => !_gameEnded && _session != null;
+            => !_gameEnded && !_isPaused && _session != null;
 
         private static void ValidatePuzzleDefinition(PuzzleDefinition puzzleDefinition)
         {
@@ -384,7 +408,8 @@ namespace Meowdoku.Runtime
             _userData.CheckNullableObject();
 
             _levels = Resources.LoadAll<LevelAsset>("LevelData")
-                .OrderBy(level => level.name)
+                .OrderBy(GetLevelNumber)
+                .ThenBy(level => level.name)
                 .ToArray();
 
             if (_levels.Length == 0)
@@ -421,6 +446,21 @@ namespace Meowdoku.Runtime
             if (HasNextLevel())
                 SelectLevel(CurrentLevelIndex + 1);
         }
+
+        private static int GetLevelNumber(LevelAsset level)
+        {
+            var name = level != null ? level.name : string.Empty;
+            var value = 0;
+            var foundDigit = false;
+            for (var i = 0; i < name.Length; i++)
+            {
+                if (!char.IsDigit(name[i]))
+                    continue;
+                foundDigit = true;
+                value = value * 10 + (name[i] - '0');
+            }
+            return foundDigit ? value : int.MaxValue;
+        }
     }
 
     public sealed class GameplayLevelContext
@@ -437,88 +477,6 @@ namespace Meowdoku.Runtime
         public LevelAsset LevelAsset { get; }
         public int LevelIndex { get; }
         public string LevelId { get; }
-    }
-
-    public interface IGameplayScoreService
-    {
-        GameplayScoreState State { get; }
-        void Reset(int totalCats);
-        void RegisterCorrectCat();
-        void RegisterWrongPick();
-        int CalculateStars(bool completed);
-    }
-
-    public sealed class GameplayScoreService : IGameplayScoreService
-    {
-        private const int BaseCatScore = 100;
-        private const int ComboBonusStep = 25;
-        private const int MaxMistakesBeforeFail = 3;
-
-        public GameplayScoreState State { get; } = new GameplayScoreState();
-
-        public void Reset(int totalCats)
-        {
-            State.Score = 0;
-            State.Combo = 0;
-            State.BestCombo = 0;
-            State.Stars = 3;
-            State.Mistakes = 0;
-            State.CatsFound = 0;
-            State.TotalCats = Mathf.Max(0, totalCats);
-            State.IsFailed = false;
-            State.IsCompleted = false;
-        }
-
-        public void RegisterCorrectCat()
-        {
-            if (State.IsFailed || State.IsCompleted)
-                return;
-
-            State.Combo++;
-            State.BestCombo = Mathf.Max(State.BestCombo, State.Combo);
-            State.CatsFound++;
-            State.Score += BaseCatScore + Mathf.Max(0, State.Combo - 1) * ComboBonusStep;
-            State.Stars = CalculateStars(false);
-        }
-
-        public void RegisterWrongPick()
-        {
-            if (State.IsFailed || State.IsCompleted)
-                return;
-
-            State.Combo = 0;
-            State.Mistakes++;
-            State.IsFailed = State.Mistakes > MaxMistakesBeforeFail;
-            State.Stars = CalculateStars(false);
-        }
-
-        public int CalculateStars(bool completed)
-        {
-            if (!completed && State.IsFailed)
-                return 0;
-            if (State.Mistakes == 0)
-                return 3;
-            if (State.Mistakes <= 1)
-                return 2;
-            if (State.Mistakes <= MaxMistakesBeforeFail)
-                return 1;
-
-            return 0;
-        }
-    }
-
-    [Serializable]
-    public sealed class GameplayScoreState
-    {
-        public int Score;
-        public int Combo;
-        public int BestCombo;
-        public int Stars;
-        public int Mistakes;
-        public int CatsFound;
-        public int TotalCats;
-        public bool IsFailed;
-        public bool IsCompleted;
     }
 
     public static class SceneNames

@@ -1,5 +1,6 @@
 using UnityEngine;
 using Zenject;
+using Meowdoku.Application;
 
 namespace Meowdoku.Runtime
 {
@@ -11,6 +12,9 @@ namespace Meowdoku.Runtime
 
         public override void InstallBindings()
         {
+            _boardPresenter = ResolveSceneView(_boardPresenter);
+            _hudView = ResolveSceneView(_hudView);
+            _popupView = ResolveSceneView(_popupView);
             Container.BindInstance(_boardPresenter);
             BindOptionalSceneView(_hudView);
             BindOptionalSceneView(_popupView);
@@ -22,6 +26,13 @@ namespace Meowdoku.Runtime
             Container.BindInstance(currentLevel);
             Container.BindInstance(new GameplayLevelContext(currentLevel, levelSelectionService.CurrentLevelIndex));
             Container.BindInterfacesAndSelfTo<GameController>().AsSingle().NonLazy();
+        }
+
+        private static T ResolveSceneView<T>(T view) where T : Component
+        {
+            return view != null
+                ? view
+                : FindFirstObjectByType<T>(FindObjectsInactive.Include);
         }
 
         private void BindOptionalSceneView<T>(T view) where T : Component

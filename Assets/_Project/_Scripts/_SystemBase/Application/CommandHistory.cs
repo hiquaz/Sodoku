@@ -12,6 +12,8 @@ namespace Meowdoku.Application
 
         public bool CanUndo => _undoStack.Count > 0;
         public bool CanRedo => _redoStack.Count > 0;
+        public CommandType? NextUndoType => _undoStack.Count > 0 ? _undoStack.Peek().Type : (CommandType?)null;
+        public CommandType? NextRedoType => _redoStack.Count > 0 ? _redoStack.Peek().Type : (CommandType?)null;
 
         public void Execute(ICommand command, BoardState state)
         {

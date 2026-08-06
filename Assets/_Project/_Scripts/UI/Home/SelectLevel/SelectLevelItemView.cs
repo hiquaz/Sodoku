@@ -16,6 +16,14 @@ namespace Meowdoku.Home
         private bool _isLocked;
         private Action<int> _clicked;
 
+        private void Awake()
+        {
+            _levelText = _levelText ?? GetComponentInChildren<TMP_Text>(true);
+            _starGroup = _starGroup ?? GetComponentInChildren<StarGroup>(true);
+            _lockIcon = _lockIcon ?? FindChild("Lock");
+            _currentFrame = _currentFrame ?? FindChild("Current");
+        }
+
         public void Setup(
             int levelIndex,
             bool isLocked,
@@ -49,6 +57,15 @@ namespace Meowdoku.Home
         {
             if (target != null)
                 target.SetActive(active);
+        }
+
+        private GameObject FindChild(string objectName)
+        {
+            var transforms = GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < transforms.Length; i++)
+                if (transforms[i].name == objectName)
+                    return transforms[i].gameObject;
+            return null;
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Meowdoku.Runtime;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Meowdoku.Home
 {
@@ -13,6 +14,38 @@ namespace Meowdoku.Home
         private ILevelSelectionService _levelSelectionService;
 
         public event Action<int> LevelSelected;
+        public event Action BackRequested;
+        private Button _backButton;
+
+        private void Awake()
+        {
+            if (_itemView == null)
+            {
+                var item = FindObject("Level");
+                _itemView = item != null ? item.GetComponent<SelectLevelItemView>() : null;
+            }
+            if (_contentHolder == null)
+            {
+                var holder = FindObject("LevelHolder");
+                _contentHolder = holder != null ? holder.transform : null;
+            }
+            var back = FindObject("ButtonHome");
+            _backButton = back != null ? back.GetComponent<Button>() : null;
+        }
+
+        private void OnEnable()
+        {
+            if (_backButton != null)
+                _backButton.onClick.AddListener(OnBackClicked);
+        }
+
+        private void OnDisable()
+        {
+            if (_backButton != null)
+                _backButton.onClick.RemoveListener(OnBackClicked);
+        }
+
+        private void OnBackClicked() => BackRequested?.Invoke();
 
         public void Initialize(
             UserData userData,
@@ -93,6 +126,15 @@ namespace Meowdoku.Home
                     return progress;
             }
 
+            return null;
+        }
+
+        private static GameObject FindObject(string objectName)
+        {
+            var transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (var i = 0; i < transforms.Length; i++)
+                if (transforms[i].name == objectName)
+                    return transforms[i].gameObject;
             return null;
         }
     }
