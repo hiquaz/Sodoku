@@ -1,3 +1,4 @@
+using System;
 using Meowdoku.Application;
 using TMPro;
 using UnityEngine;
@@ -15,10 +16,24 @@ public sealed class HUDView : MonoBehaviour
     [SerializeField] private Image comboTimerFill;
     [SerializeField] private Slider starProgressSlider;
     [SerializeField] private TMP_Text starThresholdText;
+    [SerializeField] private TMP_Text levelText;
+    [SerializeField] private Button hintButton;
+    [SerializeField] private TMP_Text hintText;
 
-    private void Awake()
+    public event Action HintRequested;
+
+    private void Awake() => AutoWireMissingReferences();
+
+    private void OnEnable()
     {
-        AutoWireMissingReferences();
+        if (hintButton != null)
+            hintButton.onClick.AddListener(OnHintClicked);
+    }
+
+    private void OnDisable()
+    {
+        if (hintButton != null)
+            hintButton.onClick.RemoveListener(OnHintClicked);
     }
 
     public void Refresh(GameplayScoreState state)
@@ -42,10 +57,14 @@ public sealed class HUDView : MonoBehaviour
             $"1 STAR {state.OneStarScore}   2 STARS {state.TwoStarScore}   3 STARS {state.ThreeStarScore}");
     }
 
-    private static void SetText(TMP_Text text, string value)
+    public void SetLevel(int levelIndex) => SetText(levelText, $"Level {levelIndex + 1}");
+
+    public void SetHints(int current, int maximum)
     {
-        if (text != null)
-            text.text = value;
+        current = Mathf.Clamp(current, 0, maximum);
+        SetText(hintText, $"Hint <color=green>{current}/{maximum}</color>");
+        if (hintButton != null)
+            hintButton.interactable = current > 0;
     }
 
     private void AutoWireMissingReferences()
@@ -60,6 +79,17 @@ public sealed class HUDView : MonoBehaviour
         comboTimerFill = comboTimerFill ?? FindComponentByName<Image>("ComboTimerFill");
         starProgressSlider = starProgressSlider ?? FindComponentByName<Slider>("Slider03_Orange");
         starThresholdText = starThresholdText ?? FindText("StarThresholdText");
+        levelText = levelText ?? FindText("LevelText");
+        hintButton = hintButton ?? FindComponentByName<Button>("ButtonHint");
+        hintText = hintText ?? FindText("Text");
+    }
+
+    private void OnHintClicked() => HintRequested?.Invoke();
+
+    private static void SetText(TMP_Text text, string value)
+    {
+        if (text != null)
+            text.text = value;
     }
 
     private T FindComponentByName<T>(string objectName) where T : Component
@@ -71,28 +101,23 @@ public sealed class HUDView : MonoBehaviour
         return null;
     }
 
-    private static string FormatTime(float seconds)
-    {
-        var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
-        return $"{total / 60:00}:{total % 60:00}";
-    }
-
     private TMP_Text FindText(string objectName)
     {
         var texts = GetComponentsInChildren<TMP_Text>(true);
         for (var i = 0; i < texts.Length; i++)
-        {
             if (texts[i].name == objectName)
                 return texts[i];
-        }
 
         var allTexts = FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (var i = 0; i < allTexts.Length; i++)
-        {
             if (allTexts[i].name == objectName)
                 return allTexts[i];
-        }
-
         return null;
+    }
+
+    private static string FormatTime(float seconds)
+    {
+        var total = Mathf.Max(0, Mathf.FloorToInt(seconds));
+        return $"{total / 60:00}:{total % 60:00}";
     }
 }

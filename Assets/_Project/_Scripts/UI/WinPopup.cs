@@ -16,6 +16,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
 
     [Header("Buttons")]
     [SerializeField] private Button openSettingButton;
+    [SerializeField] private Button gameplayHomeButton;
     [SerializeField] private Button closeSettingButton;
     [SerializeField] private Button homeButton;
     [SerializeField] private Button restartButton;
@@ -108,6 +109,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
             failPopup = FindChild("LevelFailed") ?? FindChild("FailPopup") ?? FindChild("PopupFail");
 
         openSettingButton = openSettingButton ?? FindButton("ButtonSetting");
+        gameplayHomeButton = gameplayHomeButton ?? FindButton("ButtonHome");
         closeSettingButton = closeSettingButton ?? FindButtonIn(settingPopup, "Button_Close");
         homeButton = homeButton ?? FindButtonIn(completePopup, "Button_Home");
         restartButton = restartButton ?? FindButtonIn(completePopup, "Button_Restart");
@@ -221,6 +223,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
     private void AddListeners()
     {
         AddListener(openSettingButton, OnSettingRequested);
+        AddListener(gameplayHomeButton, OnHomeRequested);
         AddListener(closeSettingButton, OnSettingClosed);
         AddListener(homeButton, OnHomeRequested);
         AddListener(restartButton, OnRestartRequested);
@@ -236,6 +239,7 @@ public sealed partial class GameplayPopupView : MonoBehaviour
     private void RemoveListeners()
     {
         RemoveListener(openSettingButton, OnSettingRequested);
+        RemoveListener(gameplayHomeButton, OnHomeRequested);
         RemoveListener(closeSettingButton, OnSettingClosed);
         RemoveListener(homeButton, OnHomeRequested);
         RemoveListener(restartButton, OnRestartRequested);

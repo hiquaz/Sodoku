@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using Meowdoku.Application;
 using Meowdoku.Domain;
 using Meowdoku.Domain.Commands;
@@ -20,6 +21,7 @@ namespace Meowdoku.Runtime
         private readonly UserData _userData;
         private bool _gameEnded;
         private bool _isPaused;
+        private const int MaxHints = 5;
 
         [Inject(Optional = true)] private HUDView _hudView;
         [Inject(Optional = true)] private GameplayPopupView _popupView;
@@ -42,6 +44,7 @@ namespace Meowdoku.Runtime
         {
             _userData.CheckNullableObject();
             SubscribePopupView();
+            SubscribeHudView();
             CreateLevel();
         }
 
@@ -49,6 +52,7 @@ namespace Meowdoku.Runtime
         {
             UnsubscribeBoardPresenter();
             UnsubscribePopupView();
+            UnsubscribeHudView();
             _session?.CancelCrossBatch();
         }
 
@@ -66,13 +70,15 @@ namespace Meowdoku.Runtime
             _boardPresenter.Initialize(_session.Level);
             SubscribeBoardPresenter();
             RefreshBoard();
+            _hudView?.SetLevel(_levelContext.LevelIndex);
+            _hudView?.SetHints(_userData.hintCount, MaxHints);
             RefreshHud();
             _popupView?.HideAll();
         }
 
         public void Tick()
         {
-            if (!CanPlay() || _session.History.NextUndoType == CommandType.PlaceCat)
+            if (!CanPlay())
                 return;
 
             _scoreService.Tick(Time.deltaTime);
@@ -130,6 +136,53 @@ namespace Meowdoku.Runtime
             _popupView.RestartRequested -= RestartLevel;
             _popupView.ResumeRequested -= ResumeLevel;
             _popupView.NextLevelRequested -= NextLevel;
+        }
+
+        private void SubscribeHudView()
+        {
+            if (_hudView != null)
+                _hudView.HintRequested += UseHint;
+        }
+
+        private void UnsubscribeHudView()
+        {
+            if (_hudView != null)
+                _hudView.HintRequested -= UseHint;
+        }
+
+        private void UseHint()
+        {
+            if (!CanPlay() || _userData.hintCount <= 0)
+                return;
+
+            var candidates = new List<CellIndex>();
+            var cells = _levelContext.LevelAsset.cells;
+            for (var i = 0; i < cells.Length; i++)
+            {
+                if (cells[i] == null || !cells[i].hasCat)
+                    continue;
+
+                var index = CellIndex.FromFlatIndex(i, _levelContext.LevelAsset.width);
+                if (_session.State.GetCell(index.X, index.Y) != CellState.Cat)
+                    candidates.Add(index);
+            }
+
+            if (candidates.Count == 0)
+                return;
+
+            var selected = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            if (_session.TryCheckCell(selected.X, selected.Y) != CellCheckResult.CorrectCat)
+                return;
+
+            _userData.hintCount--;
+            GameTool.SaveUserData(_userData);
+            _hudView?.SetHints(_userData.hintCount, MaxHints);
+            RefreshBoard();
+            _boardPresenter.PlayCatFeedback(selected);
+            _boardPresenter.ShowMessage("Hint");
+
+            if (_session.IsWin())
+                CompleteLevel();
         }
 
         private void Undo()

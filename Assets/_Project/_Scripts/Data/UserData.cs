@@ -14,11 +14,19 @@ public sealed class UserData
     public bool musicEnabled = true;
     public float soundVolume = 1f;
     public float musicVolume = 1f;
+    public int hintCount = 3;
+    public bool boostersInitialized;
     public List<LevelProgressData> levels = new List<LevelProgressData>();
 
     public void CheckNullableObject()
     {
         if (levels == null) levels = new();
+        if (!boostersInitialized)
+        {
+            hintCount = 3;
+            boostersInitialized = true;
+        }
+        hintCount = UnityEngine.Mathf.Clamp(hintCount, 0, 5);
     }
         
     public LevelProgressData GetOrCreateLevel(string levelId, int levelIndex)

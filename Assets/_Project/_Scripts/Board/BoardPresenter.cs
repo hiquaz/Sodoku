@@ -52,6 +52,12 @@ public class BoardPresenter : MonoBehaviour
         UnsubscribeInput();
     }
 
+    private void Update()
+    {
+        if (InputEnabled)
+            inputController?.Tick(Time.unscaledTime);
+    }
+
     [ContextMenu("Undo")]
     public void Undo()
     {
@@ -150,7 +156,10 @@ public class BoardPresenter : MonoBehaviour
         if (currentState == null)
             return;
 
-        inputController.OnCellPointerDown(index, currentState.GetCell(index.X, index.Y));
+        inputController.OnCellPointerDown(
+            index,
+            currentState.GetCell(index.X, index.Y),
+            Time.unscaledTime);
     }
 
     private void OnCellPointerEntered(CellIndex index)
