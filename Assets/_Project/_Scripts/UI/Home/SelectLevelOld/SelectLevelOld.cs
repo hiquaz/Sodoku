@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 namespace Meowdoku.Home
 {
-    public class SelectLevel : MonoBehaviour
+    public class SelectLevelOld : MonoBehaviour
     {
-        [SerializeField] private SelectLevelItemView _itemView;
+        [SerializeField] private SelectLevelItemViewOld itemViewOld;
         [SerializeField] private Transform _contentHolder;
 
         private UserData _userData;
@@ -19,10 +19,10 @@ namespace Meowdoku.Home
 
         private void Awake()
         {
-            if (_itemView == null)
+            if (itemViewOld == null)
             {
                 var item = FindObject("Level");
-                _itemView = item != null ? item.GetComponent<SelectLevelItemView>() : null;
+                itemViewOld = item != null ? item.GetComponent<SelectLevelItemViewOld>() : null;
             }
             if (_contentHolder == null)
             {
@@ -57,7 +57,7 @@ namespace Meowdoku.Home
 
         public void CreateView()
         {
-            if (_itemView == null || _contentHolder == null || _levelSelectionService == null)
+            if (itemViewOld == null || _contentHolder == null || _levelSelectionService == null)
                 return;
 
             ClearItems();
@@ -70,7 +70,7 @@ namespace Meowdoku.Home
                 0,
                 Mathf.Max(0, _levelSelectionService.LevelCount - 1));
 
-            _itemView.gameObject.SetActive(false);
+            itemViewOld.gameObject.SetActive(false);
 
             for (var i = 0; i < _levelSelectionService.LevelCount; i++)
             {
@@ -80,7 +80,7 @@ namespace Meowdoku.Home
                     : level.levelID;
 
                 var progress = FindProgress(userData, levelId, i);
-                var item = Instantiate(_itemView, _contentHolder);
+                var item = Instantiate(itemViewOld, _contentHolder);
                 item.gameObject.SetActive(true);
                 item.Setup(
                     i,
@@ -96,7 +96,7 @@ namespace Meowdoku.Home
             for (var i = _contentHolder.childCount - 1; i >= 0; i--)
             {
                 var child = _contentHolder.GetChild(i);
-                if (child == _itemView.transform)
+                if (child == itemViewOld.transform)
                     continue;
 
                 Destroy(child.gameObject);

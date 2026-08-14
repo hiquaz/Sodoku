@@ -1,4 +1,5 @@
-﻿using TMPro;
+﻿using Meowdoku.Application;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,7 @@ namespace Meowdoku.Gameplay
 {
     public class GameplayView : MonoBehaviour
     {
+        public TMP_Text levelText;
         public TMP_Text scoreText;
         public StarDisplay lifeCounter;
         public Button settingButton;
@@ -19,5 +21,32 @@ namespace Meowdoku.Gameplay
         
         public Button hintButton;
         public TMP_Text hintCountText;
+        
+        public void Refresh(GameplayScoreState state)
+        {
+            if (state == null)
+                return;
+
+            SetText(scoreText, state.Score.ToString());
+            // SetText(comboText, $"x{state.Combo}");
+            // SetText(starsText, state.Stars.ToString());
+            // SetText(mistakesText, $"{state.Mistakes}/3");
+            // SetText(catsText, $"{state.CatsFound}/{state.TotalCats}");
+            // SetText(timeText, FormatTime(state.ElapsedSeconds));
+            // if (comboTimerSlider != null)
+            //     comboTimerSlider.value = state.ComboNormalized;
+            // if (comboTimerFill != null)
+            //     comboTimerFill.fillAmount = state.ComboNormalized;
+            // if (starProgressSlider != null)
+            //     starProgressSlider.value = state.StarProgressNormalized;
+            // SetText(starThresholdText,
+            //     $"1 STAR {state.OneStarScore}   2 STARS {state.TwoStarScore}   3 STARS {state.ThreeStarScore}");
+        }
+        public void SetLevel(int levelIndex) => SetText(levelText, $"Level {levelIndex + 1}");
+        private void SetText(TMP_Text text, string value)
+        {
+            if (text != null)
+                text.text = value;
+        }
     }
 }

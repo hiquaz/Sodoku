@@ -2,7 +2,7 @@
 
 namespace Meowdoku.Home
 {
-    public class UIController : MonoBehaviour
+    public class UIControllerOld : MonoBehaviour
     {
         [SerializeField] private GameObject _homePanel;
         [SerializeField] private GameObject _selectLevelPanel;

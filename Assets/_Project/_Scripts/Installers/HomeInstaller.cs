@@ -5,21 +5,21 @@ namespace Meowdoku.Home
 {
     public class HomeInstaller : MonoInstaller
     {
-        [SerializeField] private HomeView _homeView;
-        [SerializeField] private SelectLevel _selectLevel;
-        [SerializeField] private UIController _uiController;
+        [SerializeField] private HomeViewOld homeViewOld;
+        [SerializeField] private SelectLevelOld selectLevelOld;
+        [SerializeField] private UIControllerOld uiControllerOld;
 
         public override void InstallBindings()
         {
-            _homeView = ResolveSceneView(_homeView);
-            _selectLevel = ResolveSceneView(_selectLevel);
-            _uiController = ResolveSceneView(_uiController);
+            homeViewOld = ResolveSceneView(homeViewOld);
+            selectLevelOld = ResolveSceneView(selectLevelOld);
+            uiControllerOld = ResolveSceneView(uiControllerOld);
 
-            BindOptionalSceneView(_homeView);
-            BindOptionalSceneView(_selectLevel);
-            BindOptionalSceneView(_uiController);
+            BindOptionalSceneView(homeViewOld);
+            BindOptionalSceneView(selectLevelOld);
+            BindOptionalSceneView(uiControllerOld);
 
-            Container.BindInterfacesAndSelfTo<HomeController>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<HomeControllerOld>().AsSingle().NonLazy();
         }
 
         private void BindOptionalSceneView<T>(T view) where T : Component

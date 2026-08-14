@@ -1,6 +1,7 @@
 using UnityEngine;
 using Zenject;
 using Meowdoku.Application;
+using Meowdoku.Gameplay;
 
 namespace Meowdoku.Runtime
 {
@@ -9,6 +10,8 @@ namespace Meowdoku.Runtime
         [SerializeField] private BoardPresenter _boardPresenter;
         [SerializeField] private HUDView _hudView;
         [SerializeField] private GameplayPopupView _popupView;
+
+        [SerializeField] private UIController _uiController;
 
         public override void InstallBindings()
         {
@@ -24,8 +27,11 @@ namespace Meowdoku.Runtime
 
             Container.Bind<IGameplayScoreService>().To<GameplayScoreService>().AsSingle();
             Container.BindInstance(currentLevel);
+            
+            Container.BindInstance(_uiController).AsSingle();
+            
             Container.BindInstance(new GameplayLevelContext(currentLevel, levelSelectionService.CurrentLevelIndex));
-            Container.BindInterfacesAndSelfTo<GameController>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<GameControllerOld>().AsSingle().NonLazy();
         }
 
         private static T ResolveSceneView<T>(T view) where T : Component

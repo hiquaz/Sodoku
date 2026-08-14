@@ -5,16 +5,16 @@ using Zenject;
 
 namespace Meowdoku.Home
 {
-    public class HomeController : IInitializable, IDisposable
+    public class HomeControllerOld : IInitializable, IDisposable
     {
         private readonly UserData _userData;
         private readonly ILevelSelectionService _levelSelectionService;
 
-        [Inject(Optional = true)] private HomeView _homeView;
-        [Inject(Optional = true)] private SelectLevel _selectLevel;
-        [Inject(Optional = true)] private UIController _uiController;
+        [Inject(Optional = true)] private HomeViewOld _homeViewOld;
+        [Inject(Optional = true)] private SelectLevelOld _selectLevelOld;
+        [Inject(Optional = true)] private UIControllerOld _uiControllerOld;
 
-        public HomeController(
+        public HomeControllerOld(
             UserData userData,
             ILevelSelectionService levelSelectionService)
         {
@@ -24,37 +24,37 @@ namespace Meowdoku.Home
 
         public void Initialize()
         {
-            if (_homeView != null)
+            if (_homeViewOld != null)
             {
-                _homeView.ContinueRequested += ContinueCurrentLevel;
-                _homeView.SelectLevelRequested += ShowSelectLevel;
-                _homeView.DailyPuzzleRequested += ContinueCurrentLevel;
+                _homeViewOld.ContinueRequested += ContinueCurrentLevel;
+                _homeViewOld.SelectLevelRequested += ShowSelectLevel;
+                _homeViewOld.DailyPuzzleRequested += ContinueCurrentLevel;
             }
 
-            if (_selectLevel != null)
+            if (_selectLevelOld != null)
             {
-                _selectLevel.Initialize(_userData, _levelSelectionService);
-                _selectLevel.LevelSelected += PlayLevel;
-                _selectLevel.BackRequested += ShowHome;
+                _selectLevelOld.Initialize(_userData, _levelSelectionService);
+                _selectLevelOld.LevelSelected += PlayLevelOld;
+                _selectLevelOld.BackRequested += ShowHome;
             }
 
             RefreshHomeView();
-            _uiController?.ShowHome();
+            _uiControllerOld?.ShowHome();
         }
 
         public void Dispose()
         {
-            if (_homeView != null)
+            if (_homeViewOld != null)
             {
-                _homeView.ContinueRequested -= ContinueCurrentLevel;
-                _homeView.SelectLevelRequested -= ShowSelectLevel;
-                _homeView.DailyPuzzleRequested -= ContinueCurrentLevel;
+                _homeViewOld.ContinueRequested -= ContinueCurrentLevel;
+                _homeViewOld.SelectLevelRequested -= ShowSelectLevel;
+                _homeViewOld.DailyPuzzleRequested -= ContinueCurrentLevel;
             }
 
-            if (_selectLevel != null)
+            if (_selectLevelOld != null)
             {
-                _selectLevel.LevelSelected -= PlayLevel;
-                _selectLevel.BackRequested -= ShowHome;
+                _selectLevelOld.LevelSelected -= PlayLevelOld;
+                _selectLevelOld.BackRequested -= ShowHome;
             }
         }
 
@@ -65,11 +65,11 @@ namespace Meowdoku.Home
 
         private void ShowSelectLevel()
         {
-            _selectLevel?.CreateView();
-            _uiController?.ShowSelectLevel();
+            _selectLevelOld?.CreateView();
+            _uiControllerOld?.ShowSelectLevel();
         }
 
-        private void PlayLevel(int levelIndex)
+        private void PlayLevelOld(int levelIndex)
         {
             var highestUnlockedLevelIndex = Math.Max(0, _userData.highestUnlockedLevelIndex);
 
@@ -82,18 +82,18 @@ namespace Meowdoku.Home
 
         private void RefreshHomeView()
         {
-            if (_homeView == null)
+            if (_homeViewOld == null)
                 return;
 
-            _homeView.SetCurrentLevel(_levelSelectionService.CurrentLevelIndex);
-            _homeView.SetTotalStars(CalculateTotalStars());
-            _homeView.SetContinueInteractable(_levelSelectionService.LevelCount > 0);
+            _homeViewOld.SetCurrentLevel(_levelSelectionService.CurrentLevelIndex);
+            _homeViewOld.SetTotalStars(CalculateTotalStars());
+            _homeViewOld.SetContinueInteractable(_levelSelectionService.LevelCount > 0);
         }
 
         private void ShowHome()
         {
             RefreshHomeView();
-            _uiController?.ShowHome();
+            _uiControllerOld?.ShowHome();
         }
 
         private int CalculateTotalStars()

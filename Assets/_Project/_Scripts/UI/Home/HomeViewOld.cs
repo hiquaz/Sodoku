@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Meowdoku.Home
 {
-    public class HomeView : MonoBehaviour
+    public class HomeViewOld : MonoBehaviour
     {
         [Header("Buttons")]
         [SerializeField] private Button _continueButton;
