@@ -10,6 +10,8 @@ public class StarDisplay : MonoBehaviour
     }
 
     [SerializeField] private Star[] _stars;
+    
+    [SerializeField] private StarDisplayAnimation _animation;
 
     private int _activeStar;
 
@@ -21,12 +23,15 @@ public class StarDisplay : MonoBehaviour
             _stars[i].starHolder.SetActive(i < _activeStar);
     }
 
-    public void SetStar(int star)
+    public void SetStar(int star, bool animated = false)
     {
         int starCount = Mathf.Clamp(star, 0, _activeStar);
 
         for (int i = 0; i < _activeStar; i++)
             _stars[i].star.SetActive(i < starCount);
+        
+        if (animated)
+            _animation?.Play(starCount);
     }
     public void SetDefaultStar(int star)
     {

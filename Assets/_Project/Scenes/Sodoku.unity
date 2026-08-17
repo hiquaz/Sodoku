@@ -617,7 +617,7 @@ RectTransform:
   m_GameObject: {fileID: 36714803}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.9, y: 0.9, z: 0.9}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1077958769}
@@ -629,11 +629,11 @@ RectTransform:
   - {fileID: 1799439550}
   - {fileID: 1445129272}
   - {fileID: 1252626984}
-  m_Father: {fileID: 674195220}
+  m_Father: {fileID: 1276708140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 90, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1110, y: 908}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &36714805
@@ -1767,7 +1767,6 @@ RectTransform:
   m_Children:
   - {fileID: 1888126284}
   - {fileID: 1390319464}
-  - {fileID: 2144478468}
   m_Father: {fileID: 2021420039}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -4844,13 +4843,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 674195220}
+  - component: {fileID: 674195221}
   m_Layer: 5
   m_Name: Holder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &674195220
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4864,7 +4864,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1348576795}
-  - {fileID: 36714804}
+  - {fileID: 1276708140}
   m_Father: {fileID: 1785604543}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4872,6 +4872,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &674195221
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674195219}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &695834916
 GameObject:
   m_ObjectHideFlags: 0
@@ -6603,81 +6615,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!1 &940474442
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 940474443}
-  - component: {fileID: 940474445}
-  - component: {fileID: 940474444}
-  m_Layer: 5
-  m_Name: Icon
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &940474443
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 940474442}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2144478468}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 48, y: 43}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &940474444
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 940474442}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.20392157, g: 0.20392157, b: 0.2, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0ea8de29bd0e84bbba72b0562ed4f020, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &940474445
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 940474442}
-  m_CullTransparentMesh: 0
 --- !u!1 &956126166
 GameObject:
   m_ObjectHideFlags: 0
@@ -7422,13 +7359,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1160137926}
+  - component: {fileID: 1160137927}
   m_Layer: 5
   m_Name: LevelFailed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1160137926
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7449,6 +7387,28 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1160137927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1160137925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0c7bf54369d4f06b3c3c79f71a7d080, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Gameplay.LevelFail
+  canvas: {fileID: 2080584075}
+  popup: {fileID: 2021420039}
+  openDuration: 0.28
+  closeDuration: 0.18
+  startScale: 0.85
+  startOffsetY: -30
+  openEase: 27
+  closeEase: 5
+  _homeButton: {fileID: 1888126285}
+  _replayButton: {fileID: 1390319465}
 --- !u!1 &1161322643
 GameObject:
   m_ObjectHideFlags: 0
@@ -7856,13 +7816,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1182080189}
+  - component: {fileID: 1182080190}
   m_Layer: 5
   m_Name: LevelCompleted
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1182080189
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7883,6 +7844,34 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1182080190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182080188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59fb21672f354153b3852376518123ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Gameplay.LevelComplete
+  canvas: {fileID: 1541840525}
+  popup: {fileID: 1320511446}
+  openDuration: 0.28
+  closeDuration: 0.18
+  startScale: 0.85
+  startOffsetY: -30
+  openEase: 27
+  closeEase: 5
+  _starDisplay: {fileID: 0}
+  _scoreText: {fileID: 0}
+  _highScoreIcon: {fileID: 0}
+  _timeText: {fileID: 0}
+  _highComboText: {fileID: 0}
+  _homeButton: {fileID: 1242763443}
+  _replayButton: {fileID: 250256634}
+  _nextLevelButton: {fileID: 2048198854}
 --- !u!1 &1195683099
 GameObject:
   m_ObjectHideFlags: 0
@@ -8634,6 +8623,42 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &1276708139
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1276708140}
+  m_Layer: 5
+  m_Name: PopupHolder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1276708140
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1276708139}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 36714804}
+  m_Father: {fileID: 674195220}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 999, y: 817.19995}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1277812120
 GameObject:
   m_ObjectHideFlags: 0
@@ -11324,7 +11349,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1541840524
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12701,8 +12726,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Runtime.GameplayInstaller
   _boardPresenter: {fileID: 1935829423}
-  _hudView: {fileID: 2120293651}
-  _popupView: {fileID: 2120293650}
+  _uiController: {fileID: 1935829424}
 --- !u!4 &1773367129
 Transform:
   m_ObjectHideFlags: 0
@@ -12727,13 +12751,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1785604543}
+  - component: {fileID: 1785604544}
   m_Layer: 5
   m_Name: PopupSetting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1785604543
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12754,6 +12779,29 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1785604544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1785604542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94d141e360454aea8dd262d7eb629d4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingPopup
+  canvas: {fileID: 674195221}
+  popup: {fileID: 36714804}
+  openDuration: 0.28
+  closeDuration: 0.18
+  startScale: 0.85
+  startOffsetY: -30
+  openEase: 27
+  closeEase: 5
+  _soundButton: {fileID: 0}
+  _musicButton: {fileID: 0}
+  _closeButton: {fileID: 895069675}
 --- !u!1 &1799281293
 GameObject:
   m_ObjectHideFlags: 0
@@ -13910,6 +13958,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1935829421}
+  - component: {fileID: 1935829424}
   - component: {fileID: 1935829423}
   - component: {fileID: 1935829420}
   - component: {fileID: 1935829419}
@@ -14043,6 +14092,22 @@ MonoBehaviour:
   tapClip: {fileID: 0}
   wrongClip: {fileID: 0}
   catClip: {fileID: 0}
+--- !u!114 &1935829424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1935829417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 910c9d989737454e8907b341cef0406e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Gameplay.UIController
+  gameplayView: {fileID: 2120293652}
+  levelComplete: {fileID: 1182080190}
+  levelFail: {fileID: 1160137927}
+  settingPopup: {fileID: 1785604544}
 --- !u!1 &1961192333
 GameObject:
   m_ObjectHideFlags: 0
@@ -14789,7 +14854,7 @@ GameObject:
   - component: {fileID: 2048198855}
   - component: {fileID: 2048198854}
   m_Layer: 5
-  m_Name: Button_Resume
+  m_Name: Button_Next
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15050,7 +15115,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2080584074
 RectTransform:
   m_ObjectHideFlags: 0
@@ -15442,8 +15507,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2120293649}
+  - component: {fileID: 2120293652}
   - component: {fileID: 2120293651}
-  - component: {fileID: 2120293650}
   m_Layer: 5
   m_Name: GameplayUI
   m_TagString: Untagged
@@ -15474,38 +15539,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2120293650
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2120293648}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75d0f7e2df2e03c43ac8455577d6a5aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameplayPopupView
-  settingPopup: {fileID: 1785604542}
-  completePopup: {fileID: 1182080188}
-  failPopup: {fileID: 1160137925}
-  openSettingButton: {fileID: 420600821}
-  gameplayHomeButton: {fileID: 4031716464928772585}
-  closeSettingButton: {fileID: 895069675}
-  homeButton: {fileID: 1242763443}
-  restartButton: {fileID: 250256634}
-  resumeButton: {fileID: 0}
-  nextButton: {fileID: 2048198854}
-  failRetryButton: {fileID: 2144478469}
-  extraCloseButtons: []
-  extraHomeButtons:
-  - {fileID: 1888126285}
-  extraRestartButtons:
-  - {fileID: 1390319465}
-  extraResumeButtons: []
-  resultTitleText: {fileID: 2051845780}
-  resultScoreText: {fileID: 1927540947}
-  resultStarsText: {fileID: 1340168742}
 --- !u!114 &2120293651
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15531,127 +15564,29 @@ MonoBehaviour:
   levelText: {fileID: 420804735}
   hintButton: {fileID: 529630814}
   hintText: {fileID: 529630813}
---- !u!1 &2144478467
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2144478468}
-  - component: {fileID: 2144478471}
-  - component: {fileID: 2144478470}
-  - component: {fileID: 2144478469}
-  m_Layer: 5
-  m_Name: Button_Resume
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &2144478468
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144478467}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 940474443}
-  m_Father: {fileID: 225456706}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 420, y: -60}
-  m_SizeDelta: {x: 120, y: 120}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2144478469
+--- !u!114 &2120293652
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144478467}
+  m_GameObject: {fileID: 2120293648}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: bf51f313529d4ed39fa89193e2311ae4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 2144478470}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &2144478470
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144478467}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.88235295, g: 0.88235295, b: 0.88235295, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ad9095d0ab6f44ef7a7bba834f0ccaf3, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &2144478471
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2144478467}
-  m_CullTransparentMesh: 0
+  m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Gameplay.GameplayView
+  levelText: {fileID: 420804735}
+  scoreText: {fileID: 174193328}
+  lifeCounter: {fileID: 0}
+  starCounter: {fileID: 0}
+  scoreSlider: {fileID: 1001213863}
+  comboText: {fileID: 0}
+  comboSlider: {fileID: 1407901126}
+  hintCountText: {fileID: 529630813}
+  settingButton: {fileID: 420600821}
+  homeButton: {fileID: 4031716464928772585}
+  hintButton: {fileID: 529630814}
 --- !u!1001 &3344958096280360051
 PrefabInstance:
   m_ObjectHideFlags: 0

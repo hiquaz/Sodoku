@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Meowdoku.Application;
 using Meowdoku.Domain;
 using Meowdoku.Domain.Commands;
@@ -9,7 +11,7 @@ using Zenject;
 
 namespace Meowdoku.Runtime
 {
-    public class GameController :  IInitializable, ITickable, IDisposable
+    public sealed class GameController : IInitializable, ITickable, IDisposable
     {
         private readonly GameplayLevelContext _levelContext;
         private readonly BoardPresenter _boardPresenter;
@@ -22,6 +24,7 @@ namespace Meowdoku.Runtime
         private PuzzleSession _session;
         private bool _gameEnded;
         private bool _isPaused;
+        private CancellationTokenSource _popupDelayCancellation;
         private const int MaxHints = 5;
         
         public GameController(
@@ -47,6 +50,9 @@ namespace Meowdoku.Runtime
         }
         public void Dispose()
         {
+            CancelPopupDelay();
+            UnsubscribeBoardPresenter();
+            TearDownUI();
             _session?.CancelCrossBatch();
         }
         private void CreateLevel()
@@ -69,7 +75,9 @@ namespace Meowdoku.Runtime
             _uiController.gameplayView?.SetHints(_userData.hintCount, MaxHints);
             
             RefreshHud();
-            
+            _uiController.levelComplete?.SetDefault();
+            _uiController.levelFail?.SetDefault();
+            _uiController.settingPopup?.SetDefault();
         }
         public void Tick()
         {
@@ -77,11 +85,12 @@ namespace Meowdoku.Runtime
                 return;
 
             _scoreService.Tick(Time.deltaTime);
-            //RefreshHud();
+            RefreshHud();
         }
 
         void SetUpUI()
         {
+            ValidateUIReferences();
             SetUpGameplayUI();
             _uiController.levelComplete.NextLevelRequest += NextLevel;
             _uiController.levelComplete.ReplayRequest += RestartLevel;
@@ -89,13 +98,62 @@ namespace Meowdoku.Runtime
 
             _uiController.levelFail.ReturnHomeRequest += ReturnHome;
             _uiController.levelFail.ReplayRequest += RestartLevel;
+
+            _uiController.settingPopup.OnOpenPopup += PauseLevel;
+            _uiController.settingPopup.OnClosePopup += ResumeLevel;
         }
 
         void SetUpGameplayUI()
         {
-            _uiController.gameplayView.settingButton.onClick.AddListener(() => _uiController.settingPopup.OpenPopup());
+            _uiController.gameplayView.settingButton.onClick.AddListener(OpenSettings);
             _uiController.gameplayView.homeButton.onClick.AddListener(ReturnHome);
             _uiController.gameplayView.hintButton.onClick.AddListener(UseHint);
+        }
+
+        private void TearDownUI()
+        {
+            if (_uiController == null)
+                return;
+
+            if (_uiController.gameplayView != null)
+            {
+                _uiController.gameplayView.settingButton?.onClick.RemoveListener(OpenSettings);
+                _uiController.gameplayView.homeButton?.onClick.RemoveListener(ReturnHome);
+                _uiController.gameplayView.hintButton?.onClick.RemoveListener(UseHint);
+            }
+
+            if (_uiController.levelComplete != null)
+            {
+                _uiController.levelComplete.NextLevelRequest -= NextLevel;
+                _uiController.levelComplete.ReplayRequest -= RestartLevel;
+                _uiController.levelComplete.ReturnHomeRequest -= ReturnHome;
+            }
+
+            if (_uiController.levelFail != null)
+            {
+                _uiController.levelFail.ReturnHomeRequest -= ReturnHome;
+                _uiController.levelFail.ReplayRequest -= RestartLevel;
+            }
+
+            if (_uiController.settingPopup != null)
+            {
+                _uiController.settingPopup.OnOpenPopup -= PauseLevel;
+                _uiController.settingPopup.OnClosePopup -= ResumeLevel;
+            }
+        }
+
+        private void ValidateUIReferences()
+        {
+            if (_uiController.gameplayView == null
+                || _uiController.levelComplete == null
+                || _uiController.levelFail == null
+                || _uiController.settingPopup == null)
+                throw new InvalidOperationException("UIController is missing one or more gameplay UI references.");
+
+            if (_uiController.gameplayView.settingButton == null
+                || _uiController.gameplayView.homeButton == null
+                || _uiController.gameplayView.hintButton == null)
+                throw new InvalidOperationException("GameplayView is missing one or more button references.");
         }
         private void ValidatePuzzleDefinition(PuzzleDefinition puzzleDefinition)
         {
@@ -164,8 +222,8 @@ namespace Meowdoku.Runtime
 
             _userData.hintCount--;
             GameTool.SaveUserData(_userData);
-            // _hudView?.SetHints(_userData.hintCount, MaxHints);
-            // RefreshBoard();
+            _uiController.gameplayView.SetHints(_userData.hintCount, MaxHints);
+            RefreshBoard();
             _boardPresenter.PlayCatFeedback(selected);
             _boardPresenter.ShowMessage("Hint");
 
@@ -287,17 +345,23 @@ namespace Meowdoku.Runtime
             _scoreService.Complete();
             var state = _scoreService.State;
             SaveCompletedProgress(state);
-            // RefreshHud();
+            RefreshHud();
             
             WaitShowComplete();
             
             //_popupView?.ShowComplete(state.Score, state.Stars);
         }
 
-        async void WaitShowComplete()
+        private async void WaitShowComplete()
         {
-            await Cysharp.Threading.Tasks.UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true);
-            _uiController.levelComplete.ShowLevelComplete();
+            var token = ResetPopupDelay();
+            try
+            {
+                await UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true, cancellationToken: token);
+                if (_gameEnded)
+                    _uiController.levelComplete.ShowLevelComplete();
+            }
+            catch (OperationCanceledException) { }
         }
         
         private void FailLevel()
@@ -307,17 +371,23 @@ namespace Meowdoku.Runtime
 
             var state = _scoreService.State;
             state.Stars = _scoreService.CalculateStars(false);
-            //SaveAttemptProgress(state);
+            SaveAttemptProgress(state);
             RefreshHud();
 
             WaitShowLevelFail();
             
             //_popupView?.ShowFail(state.Score, state.Stars);
         }
-        async void WaitShowLevelFail()
+        private async void WaitShowLevelFail()
         {
-            await Cysharp.Threading.Tasks.UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true);
-            _uiController.levelFail.ShowLevelFail();
+            var token = ResetPopupDelay();
+            try
+            {
+                await UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true, cancellationToken: token);
+                if (_gameEnded)
+                    _uiController.levelFail.ShowLevelFail();
+            }
+            catch (OperationCanceledException) { }
         }
         private void RefreshHud()
         {
@@ -326,8 +396,17 @@ namespace Meowdoku.Runtime
 
         private void ReturnHome()
         {
+            CancelPopupDelay();
             UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Home);
         }
+        private void OpenSettings() => _uiController.settingPopup.OpenPopup();
+
+        private void PauseLevel()
+        {
+            _isPaused = true;
+            _boardPresenter.InputEnabled = false;
+        }
+
         private void ResumeLevel()
         {
             _isPaused = false;
@@ -336,9 +415,27 @@ namespace Meowdoku.Runtime
 
         private void RestartLevel()
         {
+            CancelPopupDelay();
             _session?.CancelCrossBatch();
             UnsubscribeBoardPresenter();
             CreateLevel();
+        }
+
+        private CancellationToken ResetPopupDelay()
+        {
+            CancelPopupDelay();
+            _popupDelayCancellation = new CancellationTokenSource();
+            return _popupDelayCancellation.Token;
+        }
+
+        private void CancelPopupDelay()
+        {
+            if (_popupDelayCancellation == null)
+                return;
+
+            _popupDelayCancellation.Cancel();
+            _popupDelayCancellation.Dispose();
+            _popupDelayCancellation = null;
         }
 
         private void NextLevel()
