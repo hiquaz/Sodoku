@@ -10,8 +10,6 @@ namespace Meowdoku.Gameplay
         public TMP_Text levelText;
         public TMP_Text scoreText;
         public StarDisplay lifeCounter;
-        public Button settingButton;
-        public Button homeButton;
         
         public StarDisplay starCounter;
         public Slider scoreSlider;
@@ -19,8 +17,11 @@ namespace Meowdoku.Gameplay
         public ComboText comboText;
         public Slider comboSlider;
         
-        public Button hintButton;
         public TMP_Text hintCountText;
+        
+        public Button settingButton;
+        public Button homeButton;
+        public Button hintButton;
         
         public void Refresh(GameplayScoreState state)
         {
@@ -43,6 +44,14 @@ namespace Meowdoku.Gameplay
             //     $"1 STAR {state.OneStarScore}   2 STARS {state.TwoStarScore}   3 STARS {state.ThreeStarScore}");
         }
         public void SetLevel(int levelIndex) => SetText(levelText, $"Level {levelIndex + 1}");
+        
+        public void SetHints(int current, int maximum)
+        {
+            current = Mathf.Clamp(current, 0, maximum);
+            SetText(hintCountText, $"Hint <color=green>{current}/{maximum}</color>");
+            if (hintButton != null) hintButton.interactable = current > 0;
+        }
+        
         private void SetText(TMP_Text text, string value)
         {
             if (text != null)

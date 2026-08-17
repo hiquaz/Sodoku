@@ -7,5 +7,6 @@ namespace Meowdoku.Gameplay
         public GameplayView gameplayView;
         public LevelComplete levelComplete;
         public LevelFail levelFail;
+        public SettingPopup settingPopup;
     }
 }

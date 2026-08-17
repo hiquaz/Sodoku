@@ -63,23 +63,39 @@ namespace Meowdoku.Runtime
             _boardPresenter.Initialize(_session.Level);
             
             SubscribeBoardPresenter();
+            RefreshBoard();
+            
+            _uiController.gameplayView?.SetLevel(_levelContext.LevelIndex);
+            _uiController.gameplayView?.SetHints(_userData.hintCount, MaxHints);
+            
+            RefreshHud();
+            
         }
         public void Tick()
         {
             if (!CanPlay())
                 return;
 
-            //_scoreService.Tick(Time.deltaTime);
+            _scoreService.Tick(Time.deltaTime);
             //RefreshHud();
         }
 
         void SetUpUI()
         {
-            RefreshBoard();
-            //_hudView?.SetLevel(_levelContext.LevelIndex);
-            //_hudView?.SetHints(_userData.hintCount, MaxHints);
-            RefreshHud();
-            //_popupView?.HideAll();
+            SetUpGameplayUI();
+            _uiController.levelComplete.NextLevelRequest += NextLevel;
+            _uiController.levelComplete.ReplayRequest += RestartLevel;
+            _uiController.levelComplete.ReturnHomeRequest += ReturnHome;
+
+            _uiController.levelFail.ReturnHomeRequest += ReturnHome;
+            _uiController.levelFail.ReplayRequest += RestartLevel;
+        }
+
+        void SetUpGameplayUI()
+        {
+            _uiController.gameplayView.settingButton.onClick.AddListener(() => _uiController.settingPopup.OpenPopup());
+            _uiController.gameplayView.homeButton.onClick.AddListener(ReturnHome);
+            _uiController.gameplayView.hintButton.onClick.AddListener(UseHint);
         }
         private void ValidatePuzzleDefinition(PuzzleDefinition puzzleDefinition)
         {
@@ -260,7 +276,9 @@ namespace Meowdoku.Runtime
             _boardPresenter.Refresh(_session.State);
         }
         #endregion
-        
+
+        #region Gameflow
+
         private void CompleteLevel()
         {
             _gameEnded = true;
@@ -268,12 +286,20 @@ namespace Meowdoku.Runtime
 
             _scoreService.Complete();
             var state = _scoreService.State;
-            // SaveCompletedProgress(state);
+            SaveCompletedProgress(state);
             // RefreshHud();
-
-            _boardPresenter.ShowMessage("LEVEL COMPLETE");
+            
+            WaitShowComplete();
+            
             //_popupView?.ShowComplete(state.Score, state.Stars);
         }
+
+        async void WaitShowComplete()
+        {
+            await Cysharp.Threading.Tasks.UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true);
+            _uiController.levelComplete.ShowLevelComplete();
+        }
+        
         private void FailLevel()
         {
             _gameEnded = true;
@@ -284,12 +310,98 @@ namespace Meowdoku.Runtime
             //SaveAttemptProgress(state);
             RefreshHud();
 
-            _boardPresenter.ShowMessage("LEVEL FAIL");
+            WaitShowLevelFail();
+            
             //_popupView?.ShowFail(state.Score, state.Stars);
+        }
+        async void WaitShowLevelFail()
+        {
+            await Cysharp.Threading.Tasks.UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true);
+            _uiController.levelFail.ShowLevelFail();
         }
         private void RefreshHud()
         {
-            //_hudView?.Refresh(_scoreService.State);
+            _uiController.gameplayView?.Refresh(_scoreService.State);
+        }
+
+        private void ReturnHome()
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Home);
+        }
+        private void ResumeLevel()
+        {
+            _isPaused = false;
+            _boardPresenter.InputEnabled = !_gameEnded;
+        }
+
+        private void RestartLevel()
+        {
+            _session?.CancelCrossBatch();
+            UnsubscribeBoardPresenter();
+            CreateLevel();
+        }
+
+        private void NextLevel()
+        {
+            if (_levelSelectionService.HasNextLevel())
+            {
+                _levelSelectionService.SelectNextLevel();
+                UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Gameplay);
+                return;
+            }
+
+            ReturnHome();
+        }
+
+        #endregion
+        private void SaveCompletedProgress(GameplayScoreState scoreState)
+        {
+            var progress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
+            LevelProgressUpdater.RecordCompleted(progress, scoreState);
+
+            _userData.totalScore = CalculateTotalBestScore(_userData);
+            _userData.totalStars = CalculateTotalBestStars(_userData);
+            _userData.highestUnlockedLevelIndex = Mathf.Max(
+                _userData.highestUnlockedLevelIndex,
+                Mathf.Min(_levelContext.LevelIndex + 1, _levelSelectionService.LevelCount - 1));
+            _userData.currentLevelIndex = _levelContext.LevelIndex;
+            GameTool.SaveUserData(_userData);
+        }
+        private void SaveAttemptProgress(GameplayScoreState scoreState)
+        {
+            var progress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
+            LevelProgressUpdater.RecordFailed(progress, scoreState);
+            _userData.currentLevelIndex = _levelContext.LevelIndex;
+            GameTool.SaveUserData(_userData);
+        }
+        private static int CalculateTotalBestScore(UserData userData)
+        {
+            var total = 0;
+            if (userData.levels == null)
+                return total;
+
+            for (var i = 0; i < userData.levels.Count; i++)
+            {
+                if (userData.levels[i] != null)
+                    total += userData.levels[i].bestScore;
+            }
+
+            return total;
+        }
+
+        private static int CalculateTotalBestStars(UserData userData)
+        {
+            var total = 0;
+            if (userData.levels == null)
+                return total;
+
+            for (var i = 0; i < userData.levels.Count; i++)
+            {
+                if (userData.levels[i] != null)
+                    total += Mathf.Clamp(userData.levels[i].bestStars, 0, 3);
+            }
+
+            return total;
         }
         
     }
