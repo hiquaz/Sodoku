@@ -68,10 +68,10 @@ MonoBehaviour:
       m_Calls: []
   m_text: Level 24
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5094b715585444e90b7306721788dae5, type: 2}
-  m_sharedMaterial: {fileID: 2393364598115949451, guid: 5094b715585444e90b7306721788dae5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7fbe4f5b0bf4b26408e36a70d6cc312e, type: 2}
+  m_sharedMaterial: {fileID: 8717050725804055852, guid: 7fbe4f5b0bf4b26408e36a70d6cc312e, type: 2}
   m_fontSharedMaterials:
-  - {fileID: 2393364598115949451, guid: 5094b715585444e90b7306721788dae5, type: 2}
+  - {fileID: 8717050725804055852, guid: 7fbe4f5b0bf4b26408e36a70d6cc312e, type: 2}
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:

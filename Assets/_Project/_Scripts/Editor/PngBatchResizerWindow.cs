@@ -17,7 +17,8 @@ namespace Meowdoku.Editor
         private enum ResizeMode
         {
             AutoUiProfile,
-            CustomMaxLongEdge
+            CustomMaxLongEdge,
+            ScaleAllByPercent
         }
 
         private enum OutputMode
@@ -37,6 +38,7 @@ namespace Meowdoku.Editor
         private bool includeSubfolders = true;
         private ResizeMode resizeMode = ResizeMode.AutoUiProfile;
         private int customMaxLongEdge = 1024;
+        private int scalePercent = 100;
         private bool neverUpscale = true;
         private bool skipMultipleSpriteSheets = true;
         private OutputMode outputMode = OutputMode.CreateResizedCopies;
@@ -95,6 +97,34 @@ namespace Meowdoku.Editor
             {
                 customMaxLongEdge = Mathf.Max(1, EditorGUILayout.IntField("Max long edge (px)", customMaxLongEdge));
             }
+            else if (resizeMode == ResizeMode.ScaleAllByPercent)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    scalePercent = Mathf.Clamp(EditorGUILayout.IntField("Scale all (%)", scalePercent), 10, 400);
+
+                    if (GUILayout.Button("-10%", GUILayout.Width(55f)))
+                        scalePercent = Mathf.Max(10, scalePercent - 10);
+
+                    if (GUILayout.Button("+10%", GUILayout.Width(55f)))
+                        scalePercent = Mathf.Min(400, scalePercent + 10);
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Space(EditorGUIUtility.labelWidth);
+                    if (GUILayout.Button("50%", GUILayout.Width(55f)))
+                        scalePercent = 50;
+                    if (GUILayout.Button("100%", GUILayout.Width(55f)))
+                        scalePercent = 100;
+                    if (GUILayout.Button("200%", GUILayout.Width(55f)))
+                        scalePercent = 200;
+                }
+
+                EditorGUILayout.HelpBox(
+                    "Applies the same percentage to every PNG. Example: 90% reduces all images by 10%; 110% enlarges all images by 10%.",
+                    MessageType.None);
+            }
             else
             {
                 EditorGUILayout.HelpBox(
@@ -102,7 +132,8 @@ namespace Meowdoku.Editor
                     MessageType.None);
             }
 
-            neverUpscale = EditorGUILayout.Toggle("Never upscale", neverUpscale);
+            if (resizeMode != ResizeMode.ScaleAllByPercent)
+                neverUpscale = EditorGUILayout.Toggle("Never upscale", neverUpscale);
             skipMultipleSpriteSheets = EditorGUILayout.Toggle("Skip Multiple sprite sheets", skipMultipleSpriteSheets);
             if (skipMultipleSpriteSheets)
                 EditorGUILayout.LabelField("Multiple sheets are skipped because their sprite rects would no longer match after resizing.", EditorStyles.miniLabel);
@@ -279,10 +310,15 @@ namespace Meowdoku.Editor
                 }
 
                 var maxLongEdge = GetMaxLongEdge(assetPath);
-                var targetSize = CalculateTargetSize(sourceTexture.width, sourceTexture.height, maxLongEdge, neverUpscale);
+                var targetSize = resizeMode == ResizeMode.ScaleAllByPercent
+                    ? CalculateScaledSize(sourceTexture.width, sourceTexture.height, scalePercent)
+                    : CalculateTargetSize(sourceTexture.width, sourceTexture.height, maxLongEdge, neverUpscale);
+                var sizingDescription = resizeMode == ResizeMode.ScaleAllByPercent
+                    ? "scale " + scalePercent + "%"
+                    : "limit " + maxLongEdge + "px";
                 if (targetSize.x == sourceTexture.width && targetSize.y == sourceTexture.height)
                 {
-                    result.Message = string.Format("Unchanged: {0}x{1} (limit {2}px).", sourceTexture.width, sourceTexture.height, maxLongEdge);
+                    result.Message = string.Format("Unchanged: {0}x{1} ({2}).", sourceTexture.width, sourceTexture.height, sizingDescription);
                     return result;
                 }
 
@@ -291,12 +327,12 @@ namespace Meowdoku.Editor
                 {
                     result.Changed = true;
                     result.Message = string.Format(
-                        "Proposed: {0}x{1} -> {2}x{3} (limit {4}px).",
+                        "Proposed: {0}x{1} -> {2}x{3} ({4}).",
                         sourceTexture.width,
                         sourceTexture.height,
                         targetSize.x,
                         targetSize.y,
-                        maxLongEdge);
+                        sizingDescription);
                     return result;
                 }
 
@@ -360,6 +396,14 @@ namespace Meowdoku.Editor
                 return 1024;
 
             return 1024;
+        }
+
+        private static Vector2Int CalculateScaledSize(int width, int height, int percent)
+        {
+            var scale = Mathf.Max(1, percent) / 100f;
+            return new Vector2Int(
+                Mathf.Max(1, Mathf.RoundToInt(width * scale)),
+                Mathf.Max(1, Mathf.RoundToInt(height * scale)));
         }
 
         private static bool ContainsAny(string value, params string[] terms)
