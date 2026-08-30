@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 7834796929414780429, guid: 1b2419c4c0c99da4f9ddee53d888ad45, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a3e6a2ff5d2619f4282a343c0dced1f5, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -517,3 +517,9 @@ MonoBehaviour:
   catIcon: {fileID: 8998091321536979589}
   crossIcon: {fileID: 6891670994634993182}
   debugText: {fileID: 62529317968588042}
+  pressScale: 0.94
+  tapPopScale: 1.08
+  catPopScale: 1.18
+  feedbackDuration: 0.12
+  wrongShakeDistance: 10
+  wrongFlashColor: {r: 1, g: 0.32, b: 0.32, a: 1}

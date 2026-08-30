@@ -89,12 +89,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LeTai.TrueShadow::LeTai.TrueShadow.TrueShadow
   algorithm: 0
-  size: 1
+  size: 3
   spread: 0
   useGlobalAngle: 0
   offsetAngle: 90
-  offsetDistance: 1
-  offset: {x: 0.00000005960465, y: -1}
+  offsetDistance: 3
+  offset: {x: 0.00000017881396, y: -3}
   color: {r: 0, g: 0, b: 0, a: 0.6}
   inset: 0
   blendMode: 0
