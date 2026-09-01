@@ -122,7 +122,6 @@ public static class MeowdokuContentSetup
         {
             BaseCatScore = 100,
             ComboBonusStep = 35,
-            WrongPickPenalty = 75,
             ComboWindowSeconds = Mathf.Max(2.5f, 4.5f - difficultyIndex * 0.12f),
             TargetTimeSeconds = targetTime,
             MaxTimeBonus = 500,

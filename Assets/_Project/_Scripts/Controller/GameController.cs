@@ -344,22 +344,24 @@ namespace Meowdoku.Runtime
 
             _scoreService.Complete();
             var state = _scoreService.State;
+            var previousProgress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
+            bool isNewHighScore = state.Score > previousProgress.bestScore;
             SaveCompletedProgress(state);
             RefreshHud();
             
-            WaitShowComplete();
+            WaitShowComplete(state, isNewHighScore);
             
             //_popupView?.ShowComplete(state.Score, state.Stars);
         }
 
-        private async void WaitShowComplete()
+        private async void WaitShowComplete(GameplayScoreState state, bool isNewHighScore)
         {
             var token = ResetPopupDelay();
             try
             {
                 await UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true, cancellationToken: token);
                 if (_gameEnded)
-                    _uiController.levelComplete.ShowLevelComplete();
+                    _uiController.levelComplete.ShowLevelComplete(state, isNewHighScore);
             }
             catch (OperationCanceledException) { }
         }
@@ -374,18 +376,18 @@ namespace Meowdoku.Runtime
             SaveAttemptProgress(state);
             RefreshHud();
 
-            WaitShowLevelFail();
+            WaitShowLevelFail(state);
             
             //_popupView?.ShowFail(state.Score, state.Stars);
         }
-        private async void WaitShowLevelFail()
+        private async void WaitShowLevelFail(GameplayScoreState state)
         {
             var token = ResetPopupDelay();
             try
             {
                 await UniTask.Delay(TimeSpan.FromSeconds(2), ignoreTimeScale: true, cancellationToken: token);
                 if (_gameEnded)
-                    _uiController.levelFail.ShowLevelFail();
+                    _uiController.levelFail.ShowLevelFail(state);
             }
             catch (OperationCanceledException) { }
         }

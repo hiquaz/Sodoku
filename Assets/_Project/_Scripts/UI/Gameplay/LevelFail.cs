@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Meowdoku.Application;
 using UnityEngine.UI;
 
 namespace Meowdoku.Gameplay
@@ -7,7 +8,9 @@ namespace Meowdoku.Gameplay
     {
         public System.Action ReturnHomeRequest;
         public System.Action ReplayRequest;
-        
+
+        [SerializeField] private StarDisplay _starDisplay;
+        [SerializeField] private NumberCounterText _scoreText;
         [SerializeField] private Button _homeButton;
         // some lost animation here
         [SerializeField] private Button _replayButton;
@@ -27,9 +30,25 @@ namespace Meowdoku.Gameplay
             ReplayRequest?.Invoke();
         }
 
-        public void ShowLevelFail()
+        public void ShowLevelFail(GameplayScoreState state)
         {
+            if (state == null)
+                return;
+
+            _starDisplay?.SetDefaultStar(0);
+            _scoreText?.SetValueImmediate(0);
+
             OpenPopup();
+
+            _starDisplay?.SetStar(state.Stars, true);
+            _scoreText?.SetValue(state.Score);
+        }
+
+        public override void SetDefault()
+        {
+            base.SetDefault();
+            _starDisplay?.SetDefaultStar(0);
+            _scoreText?.SetValueImmediate(0);
         }
     }
 }

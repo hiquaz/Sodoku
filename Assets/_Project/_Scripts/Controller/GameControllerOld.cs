@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Meowdoku.Application;
 using Meowdoku.Domain;
 using Meowdoku.Domain.Commands;
+using Meowdoku.Gameplay;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
@@ -23,7 +24,7 @@ namespace Meowdoku.Runtime
         private bool _isPaused;
         private const int MaxHints = 5;
 
-        [Inject(Optional = true)] private HUDView _hudView;
+        [Inject(Optional = true)] private GameplayView _gameplayView;
         [Inject(Optional = true)] private GameplayPopupView _popupView;
 
         public GameControllerOld(
@@ -44,7 +45,7 @@ namespace Meowdoku.Runtime
         {
             _userData.CheckNullableObject();
             SubscribePopupView();
-            SubscribeHudView();
+            SubscribeGameplayView();
             CreateLevel();
         }
 
@@ -52,7 +53,7 @@ namespace Meowdoku.Runtime
         {
             UnsubscribeBoardPresenter();
             UnsubscribePopupView();
-            UnsubscribeHudView();
+            UnsubscribeGameplayView();
             _session?.CancelCrossBatch();
         }
 
@@ -70,8 +71,8 @@ namespace Meowdoku.Runtime
             _boardPresenter.Initialize(_session.Level);
             SubscribeBoardPresenter();
             RefreshBoard();
-            _hudView?.SetLevel(_levelContext.LevelIndex);
-            _hudView?.SetHints(_userData.hintCount, MaxHints);
+            _gameplayView?.SetLevel(_levelContext.LevelIndex);
+            _gameplayView?.SetHints(_userData.hintCount, MaxHints);
             RefreshHud();
             _popupView?.HideAll();
         }
@@ -138,16 +139,14 @@ namespace Meowdoku.Runtime
             _popupView.NextLevelRequested -= NextLevel;
         }
 
-        private void SubscribeHudView()
+        private void SubscribeGameplayView()
         {
-            if (_hudView != null)
-                _hudView.HintRequested += UseHint;
+            _gameplayView?.hintButton?.onClick.AddListener(UseHint);
         }
 
-        private void UnsubscribeHudView()
+        private void UnsubscribeGameplayView()
         {
-            if (_hudView != null)
-                _hudView.HintRequested -= UseHint;
+            _gameplayView?.hintButton?.onClick.RemoveListener(UseHint);
         }
 
         private void UseHint()
@@ -176,7 +175,7 @@ namespace Meowdoku.Runtime
 
             _userData.hintCount--;
             GameTool.SaveUserData(_userData);
-            _hudView?.SetHints(_userData.hintCount, MaxHints);
+            _gameplayView?.SetHints(_userData.hintCount, MaxHints);
             RefreshBoard();
             _boardPresenter.PlayCatFeedback(selected);
             _boardPresenter.ShowMessage("Hint");
@@ -416,7 +415,7 @@ namespace Meowdoku.Runtime
 
         private void RefreshHud()
         {
-            _hudView?.Refresh(_scoreService.State);
+            _gameplayView?.Refresh(_scoreService.State);
         }
 
         private bool CanPlay()

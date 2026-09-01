@@ -7,7 +7,6 @@ namespace Meowdoku.Application
     {
         public int BaseCatScore = 100;
         public int ComboBonusStep = 25;
-        public int WrongPickPenalty = 75;
         public float ComboWindowSeconds = 4f;
         public float TargetTimeSeconds = 90f;
         public int MaxTimeBonus = 500;
@@ -120,10 +119,6 @@ namespace Meowdoku.Application
 
             ResetCombo();
             State.Mistakes++;
-            State.Score = Math.Max(0, State.Score - Math.Max(0, _config.WrongPickPenalty));
-            State.StarProgressNormalized = _config.ThreeStarScore <= 0
-                ? 1f
-                : Math.Min(1f, (float)State.Score / _config.ThreeStarScore);
             State.IsFailed = State.Mistakes >= Math.Max(1, _config.MaxMistakes);
         }
 

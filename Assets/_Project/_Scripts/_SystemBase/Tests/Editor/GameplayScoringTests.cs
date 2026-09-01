@@ -9,7 +9,6 @@ namespace Meowdoku.Tests
         {
             BaseCatScore = 100,
             ComboBonusStep = 50,
-            WrongPickPenalty = 25,
             ComboWindowSeconds = 3f,
             TargetTimeSeconds = 100f,
             MaxTimeBonus = 300,
@@ -56,6 +55,24 @@ namespace Meowdoku.Tests
             Assert.That(service.State.IsFailed, Is.False);
             service.RegisterWrongPick();
             Assert.That(service.State.IsFailed, Is.True);
+        }
+
+        [Test]
+        public void WrongPick_DoesNotReduceScoreOrStarProgress()
+        {
+            var service = new GameplayScoreService();
+            service.Reset(3, Config());
+            service.RegisterCorrectCat();
+
+            int scoreBeforeWrongPick = service.State.Score;
+            float starProgressBeforeWrongPick = service.State.StarProgressNormalized;
+
+            service.RegisterWrongPick();
+
+            Assert.That(service.State.Score, Is.EqualTo(scoreBeforeWrongPick));
+            Assert.That(service.State.StarProgressNormalized, Is.EqualTo(starProgressBeforeWrongPick));
+            Assert.That(service.State.Combo, Is.Zero);
+            Assert.That(service.State.Mistakes, Is.EqualTo(1));
         }
 
         [Test]

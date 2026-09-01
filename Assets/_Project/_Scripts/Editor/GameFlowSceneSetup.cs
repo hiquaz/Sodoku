@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using Meowdoku.Runtime;
+using Meowdoku.Gameplay;
 
 namespace Meowdoku.Editor
 {
@@ -36,18 +37,24 @@ namespace Meowdoku.Editor
             if (canvas == null)
                 throw new InvalidOperationException("Canvas was not found in gameplay scene.");
 
-            var hudView = GetOrAddComponent<HUDView>(FindGameObject("GameplayUI") ?? canvas);
+            var gameplayView = GetOrAddComponent<GameplayView>(FindGameObject("GameplayUI") ?? canvas);
+            var uiController = GetOrAddComponent<UIController>(canvas);
             var popupView = GetOrAddComponent<GameplayPopupView>(canvas);
 
             SetObject(installer, "_boardPresenter", boardPresenter);
-            SetObject(installer, "_hudView", hudView);
-            SetObject(installer, "_popupView", popupView);
+            SetObject(installer, "_uiController", uiController);
+            SetObject(uiController, "gameplayView", gameplayView);
 
-            SetObject(hudView, "scoreText", FindText("Text_Score"));
-            SetObject(hudView, "comboText", FindText("Text_Combo_Value") ?? FindText("Text_Combo"));
-            SetObject(hudView, "starsText", FindText("Complete_Star") ?? FindText("Star"));
-            SetObject(hudView, "mistakesText", FindText("Text_Mistakes"));
-            SetObject(hudView, "catsText", FindText("Text_Cats"));
+            SetObject(gameplayView, "levelText", FindText("LevelText"));
+            SetObject(gameplayView, "targetText", FindGameObject("TargetCounter")?.GetComponentInChildren<TMP_Text>(true));
+            SetObject(gameplayView, "scoreText", FindGameObject("Text_Score")?.GetComponent<NumberCounterText>());
+            SetObject(gameplayView, "comboText", FindObject<ComboText>());
+            SetObject(gameplayView, "starProgress", FindObject<StarProgressDisplay>());
+            SetObject(gameplayView, "comboSlider", FindGameObject("ComboTimerSlider")?.GetComponent<Slider>());
+            SetObject(gameplayView, "hintCountText", FindText("Text"));
+            SetObject(gameplayView, "settingButton", FindButton("ButtonSetting"));
+            SetObject(gameplayView, "homeButton", FindButton("ButtonHome"));
+            SetObject(gameplayView, "hintButton", FindButton("ButtonHint"));
 
             SetObject(popupView, "settingPopup", FindGameObject("PopupSetting"));
             SetObject(popupView, "completePopup", FindGameObject("LevelCompleted"));

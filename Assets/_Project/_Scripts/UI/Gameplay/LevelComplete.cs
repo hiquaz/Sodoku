@@ -1,4 +1,5 @@
 ﻿using System;
+using Meowdoku.Application;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Meowdoku.Gameplay
         public System.Action ReplayRequest;
         public System.Action NextLevelRequest;
         
-        [SerializeField] private StarDisplay _starDisplay; // Do some star animation
+        [SerializeField] private StarDisplay _starDisplay;
         [SerializeField] private NumberCounterText _scoreText;
         [SerializeField] private GameObject _highScoreIcon;
         [SerializeField] private TMP_Text _timeText;
@@ -43,9 +44,41 @@ namespace Meowdoku.Gameplay
             NextLevelRequest?.Invoke();
         }
 
-        public void ShowLevelComplete() // add info level here
+        public void ShowLevelComplete(GameplayScoreState state, bool isNewHighScore)
         {
+            if (state == null)
+                return;
+
+            _starDisplay?.SetDefaultStar(0);
+            _scoreText?.SetValueImmediate(0);
+            _highScoreIcon?.SetActive(isNewHighScore);
+            SetText(_timeText, FormatTime(state.ElapsedSeconds));
+            SetText(_highComboText, $"X{state.BestCombo}");
+
             OpenPopup();
+
+            _starDisplay?.SetStar(state.Stars, true);
+            _scoreText?.SetValue(state.Score);
+        }
+
+        public override void SetDefault()
+        {
+            base.SetDefault();
+            _starDisplay?.SetDefaultStar(0);
+            _scoreText?.SetValueImmediate(0);
+            _highScoreIcon?.SetActive(false);
+        }
+
+        private static void SetText(TMP_Text text, string value)
+        {
+            if (text != null)
+                text.text = value;
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int totalSeconds = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
         }
     }
 }

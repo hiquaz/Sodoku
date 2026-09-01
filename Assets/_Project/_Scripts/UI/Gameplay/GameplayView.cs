@@ -8,40 +8,66 @@ namespace Meowdoku.Gameplay
     public class GameplayView : MonoBehaviour
     {
         public TMP_Text levelText;
-        public TMP_Text scoreText;
+        public TMP_Text targetText;
+        public NumberCounterText scoreText;
         public StarDisplay lifeCounter;
         
-        public StarDisplay starCounter;
-        public Slider scoreSlider;
+        public StarProgressDisplay starProgress;
         
         public ComboText comboText;
-        public Slider comboSlider;
+        public SliderAnimation comboSlider;
         
         public TMP_Text hintCountText;
         
         public Button settingButton;
         public Button homeButton;
         public Button hintButton;
+
+        private int _displayedScore = int.MinValue;
+        private int _displayedCombo = int.MinValue;
+        private int _displayedMistakes = int.MinValue;
+        private int _displayedTargetsFound = int.MinValue;
+        private int _displayedTargetTotal = int.MinValue;
         
         public void Refresh(GameplayScoreState state)
         {
             if (state == null)
                 return;
 
-            SetText(scoreText, state.Score.ToString());
-            // SetText(comboText, $"x{state.Combo}");
-            // SetText(starsText, state.Stars.ToString());
-            // SetText(mistakesText, $"{state.Mistakes}/3");
-            // SetText(catsText, $"{state.CatsFound}/{state.TotalCats}");
-            // SetText(timeText, FormatTime(state.ElapsedSeconds));
-            // if (comboTimerSlider != null)
-            //     comboTimerSlider.value = state.ComboNormalized;
-            // if (comboTimerFill != null)
-            //     comboTimerFill.fillAmount = state.ComboNormalized;
-            // if (starProgressSlider != null)
-            //     starProgressSlider.value = state.StarProgressNormalized;
-            // SetText(starThresholdText,
-            //     $"1 STAR {state.OneStarScore}   2 STARS {state.TwoStarScore}   3 STARS {state.ThreeStarScore}");
+            if (scoreText != null && _displayedScore != state.Score)
+            {
+                _displayedScore = state.Score;
+                scoreText.SetValue(state.Score);
+            }
+
+            if (_displayedTargetsFound != state.CatsFound || _displayedTargetTotal != state.TotalCats)
+            {
+                _displayedTargetsFound = state.CatsFound;
+                _displayedTargetTotal = state.TotalCats;
+                SetText(targetText, $"{state.CatsFound}/{state.TotalCats}");
+            }
+
+            if (_displayedCombo != state.Combo)
+            {
+                _displayedCombo = state.Combo;
+                comboText?.SetCombo(state.Combo);
+            }
+
+            comboSlider?.SetValue(state.ComboNormalized, false);
+
+            starProgress?.Refresh(state);
+
+            if (lifeCounter != null && _displayedMistakes != state.Mistakes)
+            {
+                bool animate = _displayedMistakes != int.MinValue;
+                _displayedMistakes = state.Mistakes;
+                int lives = 3 - state.Mistakes;
+                if (animate)
+                    lifeCounter.SetStar(lives, true);
+                else
+                    lifeCounter.SetDefaultStar(lives);
+            }
+
         }
         public void SetLevel(int levelIndex) => SetText(levelText, $"Level {levelIndex + 1}");
         

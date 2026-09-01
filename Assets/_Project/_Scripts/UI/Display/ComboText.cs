@@ -32,7 +32,7 @@ public class ComboText : MonoBehaviour
             return;
         }
 
-        comboText.text = $"COMBO x{_combo}";
+        comboText.text = $"x{_combo}";
         PlayComboAnimation();
     }
 
