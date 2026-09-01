@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 4948885896405992297}
   - component: {fileID: 1734655805645617866}
   - component: {fileID: 2008419214933603711}
+  - component: {fileID: 3763155845177735766}
+  - component: {fileID: 6945091541213038648}
   m_Layer: 5
   m_Name: StarGroup
   m_TagString: Untagged
@@ -100,6 +102,47 @@ MonoBehaviour:
     disableStar: {fileID: 8002599905032288782}
   - enableStar: {fileID: 102826731877806861}
     disableStar: {fileID: 8043617649902922241}
+--- !u!114 &3763155845177735766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645238875960455870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 837a162e8416461280dc73871817977a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarDisplay
+  _stars:
+  - starHolder: {fileID: 1466472886072627128}
+    star: {fileID: 8039644772891769451}
+  - starHolder: {fileID: 5931491035578101600}
+    star: {fileID: 2126081842518680705}
+  - starHolder: {fileID: 7828969784118246913}
+    star: {fileID: 102826731877806861}
+  _animation: {fileID: 6945091541213038648}
+--- !u!114 &6945091541213038648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645238875960455870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85a6cd075a944e9f803a2551764fe983, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StarDisplayAnimation
+  _stars:
+  - {fileID: 3918430839499361096}
+  - {fileID: 4932218322234791330}
+  - {fileID: 6385767938816475694}
+  _startScale: 0.5
+  _duration: 0.25
+  _delayBetweenStars: 0.1
+  _ease: 27
+  _starFx: []
 --- !u!1 &1466472886072627128
 GameObject:
   m_ObjectHideFlags: 0

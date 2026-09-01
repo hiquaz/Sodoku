@@ -39,4 +39,5 @@ public class StarDisplay : MonoBehaviour
         for (int i = 0; i < _activeStar; i++)
             _stars[i].star.SetActive(i < starCount);
     }
+    
 }

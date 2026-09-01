@@ -45,6 +45,7 @@ public class BoardView : MonoBehaviour
 
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = width;
+        UpdateCellSize();
 
         for (var y = 0; y < height; y++)
         {
@@ -161,6 +162,31 @@ public class BoardView : MonoBehaviour
     private void OnDestroy()
     {
         Clear();
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        UpdateCellSize();
+    }
+
+    private void UpdateCellSize()
+    {
+        if (boardRoot == null || grid == null || width <= 0 || height <= 0)
+            return;
+
+        var rect = boardRoot.rect;
+        var availableWidth = rect.width
+                             - grid.padding.horizontal
+                             - grid.spacing.x * (width - 1);
+        var availableHeight = rect.height
+                              - grid.padding.vertical
+                              - grid.spacing.y * (height - 1);
+
+        var cellSize = Mathf.Max(0f, Mathf.Min(
+            availableWidth / width,
+            availableHeight / height));
+
+        grid.cellSize = new Vector2(cellSize, cellSize);
     }
 
     private static Color GetRegionColor(int regionId)
