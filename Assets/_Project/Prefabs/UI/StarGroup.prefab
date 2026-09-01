@@ -126,10 +126,10 @@ MonoBehaviour:
     star: {fileID: 102826731877806861}
     gainFx: {fileID: 8255183501611222765}
     loseFx: {fileID: 1853302791758654483}
-  _startScale: 0.5
+  _startScale: 1.2
   _duration: 0.25
   _delayBetweenStars: 0.1
-  _gainEase: 27
+  _gainEase: 26
   _loseEase: 26
 --- !u!1 &778619015391402875
 GameObject:

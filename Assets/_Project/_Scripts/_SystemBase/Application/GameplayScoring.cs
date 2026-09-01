@@ -142,13 +142,10 @@ namespace Meowdoku.Application
             if (!completed || State.IsFailed)
                 return 0;
 
-            var stars = State.Score >= _config.ThreeStarScore ? 3
+            return State.Score >= _config.ThreeStarScore ? 3
                 : State.Score >= _config.TwoStarScore ? 2
                 : State.Score >= _config.OneStarScore ? 1
                 : 0;
-
-            var mistakeCap = State.Mistakes == 0 ? 3 : State.Mistakes == 1 ? 2 : 1;
-            return Math.Min(stars, mistakeCap);
         }
 
         private int CalculateTimeBonus()

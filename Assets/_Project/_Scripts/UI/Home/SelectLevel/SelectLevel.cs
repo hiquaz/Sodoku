@@ -5,22 +5,23 @@ using UnityEngine.UI;
 
 namespace Meowdoku.Home
 {
-    public class SelectLevel : MonoBehaviour
+    public class SelectLevel : Popup
     {
         [SerializeField] private SelectLevelItemViewOld itemViewOld;
         [SerializeField] private Transform _contentHolder;
+        [SerializeField] private Button _closeButton;
        
         private UserData _userData;
         private ILevelSelectionService _levelSelectionService;
 
         public event Action<int> LevelSelected;
         public event Action BackRequested;
-        private Button _backButton;
 
-        private void Awake()
+        protected override void Awake()
         {
-            if (_backButton != null)
-                _backButton.onClick.AddListener(OnBackClicked);
+            base.Awake();
+            if (_closeButton != null)
+                _closeButton.onClick.AddListener(OnBackClicked);
         }
 
         private void OnBackClicked() => BackRequested?.Invoke();

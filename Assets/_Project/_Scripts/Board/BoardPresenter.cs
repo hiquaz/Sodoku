@@ -1,6 +1,7 @@
 using System;
 using Meowdoku.Domain;
 using UnityEngine;
+using Zenject;
 
 public class BoardPresenter : MonoBehaviour
 {
@@ -19,6 +20,8 @@ public class BoardPresenter : MonoBehaviour
 
     private BoardInputController inputController;
     private BoardState currentState;
+
+    [Inject(Optional = true)] private UserData userData;
 
     public bool InputEnabled { get; set; } = true;
 
@@ -205,7 +208,7 @@ public class BoardPresenter : MonoBehaviour
 
     private void PlayFeedbackSound(AudioClip clip)
     {
-        if (feedbackAudio == null || clip == null)
+        if (feedbackAudio == null || clip == null || (userData != null && !userData.soundEnabled))
             return;
 
         feedbackAudio.PlayOneShot(clip);

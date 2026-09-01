@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,7 +12,7 @@ public class SceneLoader : Singleton<SceneLoader>
 
     [Header("Loading Settings")]
     [SerializeField, Min(0f)]
-    private float _minimumLoadingDuration = 1f;
+    private float _minimumLoadingDuration = 1.5f;
 
     [SerializeField]
     private LoadingScreenView _loadingScreen;
@@ -42,11 +43,13 @@ public class SceneLoader : Singleton<SceneLoader>
             _loadingScreen.HideInstant();
     }
 
+    [Button]
     public void LoadHome()
     {
         LoadScene(HomeScene).Forget();
     }
 
+    [Button]
     public void LoadSudoku()
     {
         LoadScene(SudokuScene).Forget();
@@ -54,7 +57,14 @@ public class SceneLoader : Singleton<SceneLoader>
 
     public void ReloadCurrentScene()
     {
-        LoadScene(CurrentSceneName).Forget();
+        if (IsLoading)
+            return;
+
+        string sceneName = CurrentSceneName;
+        LoadSceneInternal(
+            sceneName,
+            () => SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single),
+            null).Forget();
     }
 
     public void LoadScene(int buildIndex)
@@ -83,27 +93,10 @@ public class SceneLoader : Singleton<SceneLoader>
         if (CurrentSceneName == sceneName)
             return;
 
-        AsyncOperation operation;
-
-        try
-        {
-            operation = SceneManager.LoadSceneAsync(
-                sceneName,
-                LoadSceneMode.Single);
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception);
-            return;
-        }
-
-        if (operation == null)
-        {
-            Debug.LogError($"Cannot load scene: {sceneName}");
-            return;
-        }
-
-        await ProcessLoading(operation, sceneName, minimumLoadingDuration);
+        await LoadSceneInternal(
+            sceneName,
+            () => SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single),
+            minimumLoadingDuration);
     }
 
     public async UniTask LoadSceneAsync(
@@ -116,38 +109,18 @@ public class SceneLoader : Singleton<SceneLoader>
         if (SceneManager.GetActiveScene().buildIndex == buildIndex)
             return;
 
-        AsyncOperation operation;
-
-        try
-        {
-            operation = SceneManager.LoadSceneAsync(
-                buildIndex,
-                LoadSceneMode.Single);
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception);
-            return;
-        }
-
-        if (operation == null)
-        {
-            Debug.LogError($"Cannot load scene at build index: {buildIndex}");
-            return;
-        }
-
         string sceneName = SceneUtility
             .GetScenePathByBuildIndex(buildIndex);
 
-        await ProcessLoading(
-            operation,
+        await LoadSceneInternal(
             sceneName,
+            () => SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single),
             minimumLoadingDuration);
     }
 
-    private async UniTask ProcessLoading(
-        AsyncOperation operation,
+    private async UniTask LoadSceneInternal(
         string sceneName,
+        Func<AsyncOperation> createOperation,
         float? minimumLoadingDuration)
     {
         IsLoading = true;
@@ -166,17 +139,23 @@ public class SceneLoader : Singleton<SceneLoader>
         float minimumDuration =
             minimumLoadingDuration ?? _minimumLoadingDuration;
 
-        float startTime = Time.realtimeSinceStartup;
-
-        OnLoadStarted?.Invoke(sceneName);
-
-        if (_loadingScreen != null)
-            await _loadingScreen.Show(token);
-
-        operation.allowSceneActivation = false;
-
         try
         {
+            OnLoadStarted?.Invoke(sceneName);
+
+            if (_loadingScreen != null)
+                await _loadingScreen.Show(token);
+
+            // Đảm bảo loading UI đã được render trước khi Unity bắt đầu tải scene.
+            await UniTask.NextFrame(token);
+
+            float startTime = Time.realtimeSinceStartup;
+            AsyncOperation operation = createOperation();
+            if (operation == null)
+                throw new InvalidOperationException($"Cannot load scene: {sceneName}");
+
+            operation.allowSceneActivation = false;
+
             while (!operation.isDone)
             {
                 token.ThrowIfCancellationRequested();

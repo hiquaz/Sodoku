@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3892219553476665305}
   - component: {fileID: 7795722882459816248}
   - component: {fileID: 5856048073689948628}
+  - component: {fileID: 1672099519259738689}
   - component: {fileID: 5809427708446171010}
   m_Layer: 5
   m_Name: Button
@@ -124,6 +125,29 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1672099519259738689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4791279948180654901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d739854c7efd46644b33eb107a9dd409, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonEffect
+  button: {fileID: 5856048073689948628}
+  effectTarget: {fileID: 7628154654153640444}
+  pressedScale: 0.9
+  pressDuration: 0.08
+  releaseDuration: 0.16
+  pressEase: 6
+  releaseEase: 27
+  enableDesktopHover: 1
+  hoverScale: 1.05
+  hoverDuration: 0.14
+  hoverEase: 6
 --- !u!114 &5809427708446171010
 MonoBehaviour:
   m_ObjectHideFlags: 0

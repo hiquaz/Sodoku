@@ -5,27 +5,29 @@ namespace Meowdoku.Home
 {
     public class HomeInstaller : MonoInstaller
     {
-        [SerializeField] private HomeViewOld homeViewOld;
-        [SerializeField] private SelectLevelOld selectLevelOld;
-        [SerializeField] private UIControllerOld uiControllerOld;
+        [SerializeField] private HomeView homeView;
+        [SerializeField] private SelectLevel selectLevel;
+        [SerializeField] private UIController uiController;
 
         public override void InstallBindings()
         {
-            homeViewOld = ResolveSceneView(homeViewOld);
-            selectLevelOld = ResolveSceneView(selectLevelOld);
-            uiControllerOld = ResolveSceneView(uiControllerOld);
+            homeView = ResolveSceneView(homeView);
+            selectLevel = ResolveSceneView(selectLevel);
+            uiController = ResolveSceneView(uiController);
 
-            BindOptionalSceneView(homeViewOld);
-            BindOptionalSceneView(selectLevelOld);
-            BindOptionalSceneView(uiControllerOld);
+            BindRequiredSceneView(homeView);
+            BindRequiredSceneView(selectLevel);
+            BindRequiredSceneView(uiController);
 
-            Container.BindInterfacesAndSelfTo<HomeControllerOld>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<HomeController>().AsSingle().NonLazy();
         }
 
-        private void BindOptionalSceneView<T>(T view) where T : Component
+        private void BindRequiredSceneView<T>(T view) where T : Component
         {
-            if (view != null)
-                Container.BindInstance(view).AsSingle();
+            if (view == null)
+                throw new System.InvalidOperationException($"Home scene is missing {typeof(T).Name}.");
+
+            Container.BindInstance(view).AsSingle();
         }
 
         private static T ResolveSceneView<T>(T view) where T : Component

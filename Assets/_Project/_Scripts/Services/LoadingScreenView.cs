@@ -28,7 +28,7 @@ public class LoadingScreenView : MonoBehaviour
 
     public async UniTask Show(CancellationToken token)
     {
-        gameObject.SetActive(true);
+        SetVisualActive(true);
         SetProgress(0f);
 
         if (_canvasGroup == null)
@@ -56,7 +56,7 @@ public class LoadingScreenView : MonoBehaviour
             _canvasGroup.interactable = false;
         }
 
-        gameObject.SetActive(false);
+        SetVisualActive(false);
     }
 
     public void HideInstant()
@@ -68,7 +68,7 @@ public class LoadingScreenView : MonoBehaviour
             _canvasGroup.interactable = false;
         }
 
-        gameObject.SetActive(false);
+        SetVisualActive(false);
     }
 
     public void SetProgress(float progress)
@@ -76,7 +76,7 @@ public class LoadingScreenView : MonoBehaviour
         progress = Mathf.Clamp01(progress);
 
         if (_progressSlider != null)
-            _progressSlider.value = progress;
+            _progressSlider.normalizedValue = progress;
 
         if (_progressText != null)
             _progressText.text =
@@ -114,5 +114,15 @@ public class LoadingScreenView : MonoBehaviour
         }
 
         _canvasGroup.alpha = to;
+    }
+
+    private void SetVisualActive(bool active)
+    {
+        GameObject visualRoot = _canvasGroup != null
+            ? _canvasGroup.gameObject
+            : gameObject;
+
+        // SceneLoader có thể nằm cùng GameObject với view, vì vậy chỉ tắt phần visual.
+        visualRoot.SetActive(active);
     }
 }

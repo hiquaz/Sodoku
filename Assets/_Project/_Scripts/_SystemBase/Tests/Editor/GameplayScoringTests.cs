@@ -76,7 +76,7 @@ namespace Meowdoku.Tests
         }
 
         [Test]
-        public void Completion_AddsTimeBonus_AndMistakesCapStars()
+        public void Completion_AddsTimeBonus_AndMistakesDoNotCapStars()
         {
             var service = new GameplayScoreService();
             service.Reset(3, Config());
@@ -88,7 +88,7 @@ namespace Meowdoku.Tests
             service.Complete();
 
             Assert.That(service.State.TimeBonus, Is.GreaterThan(0));
-            Assert.That(service.State.Stars, Is.EqualTo(2));
+            Assert.That(service.State.Stars, Is.EqualTo(3));
         }
 
         [Test]

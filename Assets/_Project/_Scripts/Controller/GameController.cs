@@ -399,7 +399,10 @@ namespace Meowdoku.Runtime
         private void ReturnHome()
         {
             CancelPopupDelay();
-            UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Home);
+            if (SceneLoader.Instance != null)
+                SceneLoader.Instance.LoadHome();
+            else
+                UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Home);
         }
         private void OpenSettings() => _uiController.settingPopup.OpenPopup();
 
@@ -445,7 +448,10 @@ namespace Meowdoku.Runtime
             if (_levelSelectionService.HasNextLevel())
             {
                 _levelSelectionService.SelectNextLevel();
-                UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Gameplay);
+                if (SceneLoader.Instance != null)
+                    SceneLoader.Instance.ReloadCurrentScene();
+                else
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Gameplay);
                 return;
             }
 

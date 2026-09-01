@@ -82,15 +82,21 @@ namespace Meowdoku.Editor
             if (canvas == null)
                 throw new InvalidOperationException("Canvas was not found in home scene.");
 
-            var homeView = GetOrAddComponent<HomeView>(canvas);
-            var homeController = GetOrAddComponent<HomeController>(canvas);
+            var homeView = FindObject<Meowdoku.Home.HomeView>()
+                ?? GetOrAddComponent<Meowdoku.Home.HomeView>(canvas);
+            var uiController = FindObject<Meowdoku.Home.UIController>()
+                ?? GetOrAddComponent<Meowdoku.Home.UIController>(canvas);
+            var selectLevel = FindObject<Meowdoku.Home.SelectLevel>();
+            var settingPopup = FindObject<SettingPopup>();
 
             SetObject(homeView, "continueButton", FindButton("ButtonContinue"));
-            SetObject(homeView, "playButton", FindButton("ButtonPlay"));
-            SetObject(homeView, "settingButton", FindButton("ButtonSetting"));
-            SetObject(homeView, "closeSettingButton", FindButton("Button_Close"));
-            SetObject(homeView, "settingPopup", FindGameObject("PopupSetting"));
-            SetObject(homeController, "homeView", homeView);
+            SetObject(homeView, "selectLevelButton", FindButton("ButtonPlay"));
+            SetObject(homeView, "dailyPuzzleButton", FindButton("ButtonDaily"));
+            SetObject(homeView, "currentLevelText", FindText("Text_CurrentLevel"));
+            SetObject(homeView, "dailyTimeCounterText", FindText("Text_DailyTime"));
+            SetObject(uiController, "homeView", homeView);
+            SetObject(uiController, "selectLevel", selectLevel);
+            SetObject(uiController, "settingPopup", settingPopup);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
