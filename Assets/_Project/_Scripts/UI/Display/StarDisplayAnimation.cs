@@ -1,4 +1,5 @@
 ﻿using DG.Tweening;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 public class StarDisplayAnimation : MonoBehaviour
@@ -16,6 +17,7 @@ public class StarDisplayAnimation : MonoBehaviour
 
     private Sequence _sequence;
 
+    [Button]
     public void Play(int starCount)
     {
         Kill();

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Sirenix.OdinInspector;
+using UnityEngine;
 
 public class StarDisplay : MonoBehaviour
 {
@@ -38,6 +39,12 @@ public class StarDisplay : MonoBehaviour
         int starCount = Mathf.Clamp(star, 0, _stars.Length);
         for (int i = 0; i < _activeStar; i++)
             _stars[i].star.SetActive(i < starCount);
+    }
+
+    [Button]
+    public void Test(int star)
+    {
+        SetStar(star, true);
     }
     
 }
