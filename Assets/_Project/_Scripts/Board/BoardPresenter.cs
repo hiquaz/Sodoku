@@ -9,19 +9,8 @@ public class BoardPresenter : MonoBehaviour
     private BoardView boardView;
     [SerializeField]
     private HUDMessageView messageView;
-    [SerializeField]
-    private AudioSource feedbackAudio;
-    [SerializeField]
-    private AudioClip tapClip;
-    [SerializeField]
-    private AudioClip wrongClip;
-    [SerializeField]
-    private AudioClip catClip;
-
     private BoardInputController inputController;
     private BoardState currentState;
-
-    [Inject(Optional = true)] private UserData userData;
 
     public bool InputEnabled { get; set; } = true;
 
@@ -88,13 +77,13 @@ public class BoardPresenter : MonoBehaviour
             return;
 
         boardView.PlayTapFeedback(index, currentState.GetCell(index.X, index.Y));
-        PlayFeedbackSound(tapClip);
+        SoundManager.Instance?.Play(SoundId.CellMark);
     }
 
     public void PlayCatFeedback(CellIndex index)
     {
         boardView.PlayCatFeedback(index);
-        PlayFeedbackSound(catClip);
+        SoundManager.Instance?.Play(SoundId.Correct);
     }
 
     public void PlayAlreadyRevealedCatFeedback(CellIndex index)
@@ -105,7 +94,7 @@ public class BoardPresenter : MonoBehaviour
     public void PlayWrongFeedback(CellIndex index)
     {
         boardView.PlayWrongFeedback(index);
-        PlayFeedbackSound(wrongClip);
+        SoundManager.Instance?.Play(SoundId.Wrong);
     }
 
     public void ShowMessage(string message)
@@ -206,11 +195,4 @@ public class BoardPresenter : MonoBehaviour
         CrossDragCompleted?.Invoke();
     }
 
-    private void PlayFeedbackSound(AudioClip clip)
-    {
-        if (feedbackAudio == null || clip == null || (userData != null && !userData.soundEnabled))
-            return;
-
-        feedbackAudio.PlayOneShot(clip);
-    }
 }

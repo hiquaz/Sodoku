@@ -39,6 +39,7 @@ namespace Meowdoku.Gameplay
             _scoreText?.SetValueImmediate(0);
 
             OpenPopup();
+            SoundManager.Instance?.Play(SoundId.Wrong);
 
             _starDisplay?.SetStar(state.Stars, true);
             _scoreText?.SetValue(state.Score);

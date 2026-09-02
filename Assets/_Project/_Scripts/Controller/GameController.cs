@@ -224,7 +224,8 @@ namespace Meowdoku.Runtime
             GameTool.SaveUserData(_userData);
             _uiController.gameplayView.SetHints(_userData.hintCount, MaxHints);
             RefreshBoard();
-            _boardPresenter.PlayCatFeedback(selected);
+            _boardPresenter.PlayAlreadyRevealedCatFeedback(selected);
+            SoundManager.Instance?.Play(SoundId.Hint);
             _boardPresenter.ShowMessage("Hint");
 
             if (_session.IsWin())
@@ -238,7 +239,10 @@ namespace Meowdoku.Runtime
 
             var result = _session.TryUndo();
             if (result == MoveResult.Success)
+            {
                 RefreshBoard();
+                SoundManager.Instance?.Play(SoundId.CellMark);
+            }
         }
 
         private void Redo()
@@ -248,7 +252,10 @@ namespace Meowdoku.Runtime
 
             var result = _session.TryRedo();
             if (result == MoveResult.Success)
+            {
                 RefreshBoard();
+                SoundManager.Instance?.Play(SoundId.CellMark);
+            }
         }
 
         private void OnCellTapped(CellIndex index)

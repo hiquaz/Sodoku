@@ -12,69 +12,68 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8ffd49b157a49859d2c57766f80ff6b, type: 3}
   m_Name: Level 0
   m_EditorClassIdentifier: Assembly-CSharp::LevelAsset
-  levelID: level-00
+  levelID: level-01
   width: 5
   height: 5
-  regions: 02000000030000000300000003000000040000000300000003000000040000000000000004000000030000000300000004000000040000000400000003000000040000000400000004000000040000000300000003000000010000000400000004000000
+  regions: 00000000000000000300000000000000000000000000000000000000000000000000000001000000000000000200000000000000000000000100000000000000000000000000000000000000010000000400000000000000000000000000000000000000
   cells:
-  - regionId: 2
-    hasCat: 1
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 4
-    hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
-    hasCat: 0
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
   - regionId: 0
-    hasCat: 1
-  - regionId: 4
-    hasCat: 0
-  - regionId: 3
     hasCat: 0
   - regionId: 3
     hasCat: 1
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
-  - regionId: 3
+  - regionId: 0
     hasCat: 0
-  - regionId: 4
+  - regionId: 0
     hasCat: 0
-  - regionId: 4
-    hasCat: 0
-  - regionId: 4
-    hasCat: 0
-  - regionId: 4
-    hasCat: 1
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
+  - regionId: 0
     hasCat: 0
   - regionId: 1
     hasCat: 1
-  - regionId: 4
+  - regionId: 0
+    hasCat: 0
+  - regionId: 2
+    hasCat: 1
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 1
+  - regionId: 1
     hasCat: 0
   - regionId: 4
+    hasCat: 1
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
     hasCat: 0
   scoring:
     BaseCatScore: 100
     ComboBonusStep: 35
-    WrongPickPenalty: 75
     ComboWindowSeconds: 4.5
-    TargetTimeSeconds: 95
+    TargetTimeSeconds: 70
     MaxTimeBonus: 500
-    OneStarScore: 450
-    TwoStarScore: 725
-    ThreeStarScore: 1000
+    OneStarScore: 420
+    TwoStarScore: 660
+    ThreeStarScore: 840
     MaxMistakes: 3

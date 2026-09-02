@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8ffd49b157a49859d2c57766f80ff6b, type: 3}
+  m_Name: Level 48
+  m_EditorClassIdentifier: Assembly-CSharp::LevelAsset
+  levelID: level-49
+  width: 8
+  height: 8
+  regions: 04000000040000000200000002000000050000000500000005000000050000000200000002000000020000000200000000000000000000000000000005000000020000000200000006000000060000000000000000000000000000000000000006000000060000000600000006000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000003000000060000000600000000000000000000000100000000000000030000000300000006000000000000000000000001000000010000000100000003000000030000000000000000000000000000000100000001000000070000000700000003000000
+  cells:
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 1
+  - regionId: 2
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
+  - regionId: 2
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 5
+    hasCat: 1
+  - regionId: 2
+    hasCat: 1
+  - regionId: 2
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 6
+    hasCat: 1
+  - regionId: 6
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 1
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 3
+    hasCat: 1
+  - regionId: 3
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 1
+    hasCat: 1
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 0
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 7
+    hasCat: 1
+  - regionId: 7
+    hasCat: 0
+  - regionId: 3
+    hasCat: 0
+  scoring:
+    BaseCatScore: 100
+    ComboBonusStep: 35
+    ComboWindowSeconds: 2.6387753
+    TargetTimeSeconds: 187.55103
+    MaxTimeBonus: 500
+    OneStarScore: 546
+    TwoStarScore: 858
+    ThreeStarScore: 1092
+    MaxMistakes: 3

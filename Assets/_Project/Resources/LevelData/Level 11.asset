@@ -12,39 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8ffd49b157a49859d2c57766f80ff6b, type: 3}
   m_Name: Level 11
   m_EditorClassIdentifier: Assembly-CSharp::LevelAsset
-  levelID: level-11
-  width: 5
-  height: 5
-  regions: 00000000000000000000000000000000000000000000000000000000000000000000000001000000030000000300000003000000040000000100000004000000040000000400000004000000010000000200000004000000040000000400000004000000
+  levelID: level-12
+  width: 8
+  height: 8
+  regions: 01000000040000000400000004000000040000000600000004000000040000000100000001000000010000000400000004000000060000000400000004000000010000000100000001000000040000000400000004000000040000000400000002000000010000000100000004000000040000000400000004000000040000000700000007000000070000000700000004000000040000000400000005000000070000000700000007000000040000000400000004000000050000000500000007000000070000000700000000000000040000000400000005000000050000000700000007000000070000000700000004000000040000000500000003000000
   cells:
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 1
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 0
-    hasCat: 0
-  - regionId: 1
-    hasCat: 1
-  - regionId: 3
-    hasCat: 0
-  - regionId: 3
-    hasCat: 1
-  - regionId: 3
-    hasCat: 0
-  - regionId: 4
-    hasCat: 0
   - regionId: 1
     hasCat: 0
   - regionId: 4
@@ -54,12 +26,50 @@ MonoBehaviour:
   - regionId: 4
     hasCat: 0
   - regionId: 4
+    hasCat: 0
+  - regionId: 6
+    hasCat: 1
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
     hasCat: 1
   - regionId: 1
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 6
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 1
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
     hasCat: 0
   - regionId: 2
     hasCat: 1
-  - regionId: 4
+  - regionId: 1
+    hasCat: 0
+  - regionId: 1
     hasCat: 0
   - regionId: 4
     hasCat: 0
@@ -67,14 +77,81 @@ MonoBehaviour:
     hasCat: 0
   - regionId: 4
     hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 1
+  - regionId: 7
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 5
+    hasCat: 1
+  - regionId: 5
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 0
+    hasCat: 1
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 7
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 4
+    hasCat: 0
+  - regionId: 5
+    hasCat: 0
+  - regionId: 3
+    hasCat: 1
   scoring:
     BaseCatScore: 100
     ComboBonusStep: 35
-    WrongPickPenalty: 75
-    ComboWindowSeconds: 3.18
-    TargetTimeSeconds: 51
+    ComboWindowSeconds: 4.073469
+    TargetTimeSeconds: 96.938774
     MaxTimeBonus: 500
-    OneStarScore: 450
-    TwoStarScore: 725
-    ThreeStarScore: 1000
+    OneStarScore: 546
+    TwoStarScore: 858
+    ThreeStarScore: 1092
     MaxMistakes: 3

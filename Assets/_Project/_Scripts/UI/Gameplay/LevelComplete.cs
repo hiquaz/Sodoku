@@ -56,6 +56,7 @@ namespace Meowdoku.Gameplay
             SetText(_highComboText, $"X{state.BestCombo}");
 
             OpenPopup();
+            SoundManager.Instance?.Play(SoundId.LevelComplete);
 
             _starDisplay?.SetStar(state.Stars, true);
             _scoreText?.SetValue(state.Score);

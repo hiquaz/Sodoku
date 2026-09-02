@@ -35,7 +35,9 @@ public sealed class ButtonEffect : MonoBehaviour,
     private bool _isPointerDown;
 
     private bool CanInteract => button != null && button.IsActive() && button.IsInteractable();
-    private bool CanHover => enableDesktopHover && SystemInfo.deviceType == DeviceType.Desktop;
+    private bool CanHover => enableDesktopHover
+                             && (SystemInfo.deviceType == DeviceType.Desktop
+                                 || Application.platform == RuntimePlatform.WebGLPlayer);
 
     private void Reset()
     {
@@ -51,6 +53,8 @@ public sealed class ButtonEffect : MonoBehaviour,
         if (effectTarget == null)
             effectTarget = transform as RectTransform;
 
+        button?.onClick.AddListener(PlayClickSound);
+
         // if (effectTarget != null)
         //     _defaultScale = effectTarget.localScale;
     }
@@ -59,7 +63,10 @@ public sealed class ButtonEffect : MonoBehaviour,
     {
         _isPointerOver = true;
         if (CanHover && CanInteract && !_isPointerDown)
+        {
             AnimateTo(hoverScale, hoverDuration, hoverEase);
+            SoundManager.Instance?.Play(SoundId.UiHover);
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -138,5 +145,11 @@ public sealed class ButtonEffect : MonoBehaviour,
             effectTarget.localScale = _defaultScale;
     }
 
-    private void OnDestroy() => KillTween();
+    private static void PlayClickSound() => SoundManager.Instance?.Play(SoundId.UiClick);
+
+    private void OnDestroy()
+    {
+        button?.onClick.RemoveListener(PlayClickSound);
+        KillTween();
+    }
 }

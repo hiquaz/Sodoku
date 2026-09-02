@@ -38,6 +38,7 @@ public class SettingPopup : Popup
         _userData.soundEnabled = !_userData.soundEnabled;
         AnimateButton(_soundButton, _userData.soundEnabled);
         GameTool.SaveUserData(_userData);
+        SoundManager.Instance?.ApplySettings(_userData);
     }
 
     private void ToggleMusic()
@@ -48,6 +49,7 @@ public class SettingPopup : Popup
         _userData.musicEnabled = !_userData.musicEnabled;
         AnimateButton(_musicButton, _userData.musicEnabled);
         GameTool.SaveUserData(_userData);
+        BackgroundMusic.Instance?.ApplySettings(_userData);
     }
 
     private void RefreshButtons()

@@ -103,7 +103,11 @@ public class StarDisplay : MonoBehaviour
 
         _stars[index].star.SetActive(true);
         target.localScale = Vector3.one * _startScale;
-        _sequence.InsertCallback(delay, () => PlayFx(_stars[index].gainFx));
+        _sequence.InsertCallback(delay, () =>
+        {
+            PlayFx(_stars[index].gainFx);
+            SoundManager.Instance?.Play(SoundId.StarGain);
+        });
         _sequence.Insert(delay, target.DOScale(1f, _duration).SetEase(_gainEase));
     }
 
