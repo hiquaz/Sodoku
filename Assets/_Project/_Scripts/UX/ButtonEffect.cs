@@ -29,7 +29,7 @@ public sealed class ButtonEffect : MonoBehaviour,
     [SerializeField, Min(0f)] private float hoverDuration = 0.14f;
     [SerializeField] private Ease hoverEase = Ease.OutQuad;
 
-    private Vector3 _defaultScale;
+    private Vector3 _defaultScale = Vector3.one;
     private Tween _scaleTween;
     private bool _isPointerOver;
     private bool _isPointerDown;
@@ -51,8 +51,8 @@ public sealed class ButtonEffect : MonoBehaviour,
         if (effectTarget == null)
             effectTarget = transform as RectTransform;
 
-        if (effectTarget != null)
-            _defaultScale = effectTarget.localScale;
+        // if (effectTarget != null)
+        //     _defaultScale = effectTarget.localScale;
     }
 
     public void OnPointerEnter(PointerEventData eventData)

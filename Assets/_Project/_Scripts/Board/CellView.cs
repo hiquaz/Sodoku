@@ -6,12 +6,17 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerUpHandler
+public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerUpHandler
 {
     [Header("Visual")]
     [SerializeField] private Image background;
     [SerializeField] private Image catIcon;
     [SerializeField] private Image crossIcon;
+
+    [Header("Desktop Hover")]
+    [SerializeField] private Image hoverOverlay;
+    [SerializeField, Range(0f, 1f)] private float hoverAlpha = 0.1f;
+    [SerializeField, Min(0f)] private float hoverDuration = 0.1f;
 
     [Header("Optional")]
     [SerializeField] private TMP_Text debugText;
@@ -31,6 +36,10 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
     private Coroutine scaleRoutine;
     private Transform scaleRoutineTarget;
     private Coroutine wrongRoutine;
+    private Coroutine hoverRoutine;
+    private bool pointerInside;
+    private bool mouseHoverEligible;
+    private bool pointerPressed;
 
     public CellIndex Index { get; private set; }
 
@@ -54,6 +63,8 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
 
         if (background != null)
             background.color = backgroundColor;
+
+        SetHoverAlphaImmediate(0f);
 
         if (debugText != null)
             debugText.text = $"{index.X},{index.Y}";
@@ -113,18 +124,95 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        pointerPressed = true;
+        FadeHover(0f);
         PlayScaleFeedback(transform, pressScale);
         PointerDown?.Invoke(Index);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        pointerInside = true;
+        mouseHoverEligible = CanPlayMouseHover();
+        if (mouseHoverEligible && !pointerPressed && !eventData.dragging)
+            FadeHover(hoverAlpha);
+
         PointerEntered?.Invoke(Index);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        pointerInside = false;
+        mouseHoverEligible = false;
+        FadeHover(0f);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        pointerPressed = false;
+        FadeHover(pointerInside && mouseHoverEligible ? hoverAlpha : 0f);
         PointerUp?.Invoke(Index);
+    }
+
+    private void OnDisable()
+    {
+        pointerInside = false;
+        mouseHoverEligible = false;
+        pointerPressed = false;
+
+        if (hoverRoutine != null)
+        {
+            StopCoroutine(hoverRoutine);
+            hoverRoutine = null;
+        }
+
+        SetHoverAlphaImmediate(0f);
+    }
+
+    private static bool CanPlayMouseHover()
+    {
+        return SystemInfo.deviceType == DeviceType.Desktop
+               || Application.platform == RuntimePlatform.WebGLPlayer;
+    }
+
+    private void FadeHover(float targetAlpha)
+    {
+        if (hoverOverlay == null)
+            return;
+
+        if (hoverRoutine != null)
+            StopCoroutine(hoverRoutine);
+
+        hoverRoutine = StartCoroutine(HoverFadeRoutine(targetAlpha));
+    }
+
+    private IEnumerator HoverFadeRoutine(float targetAlpha)
+    {
+        var color = hoverOverlay.color;
+        var startAlpha = color.a;
+        var elapsed = 0f;
+
+        while (elapsed < hoverDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            color.a = Mathf.Lerp(startAlpha, targetAlpha, Mathf.Clamp01(elapsed / hoverDuration));
+            hoverOverlay.color = color;
+            yield return null;
+        }
+
+        color.a = targetAlpha;
+        hoverOverlay.color = color;
+        hoverRoutine = null;
+    }
+
+    private void SetHoverAlphaImmediate(float alpha)
+    {
+        if (hoverOverlay == null)
+            return;
+
+        var color = hoverOverlay.color;
+        color.a = alpha;
+        hoverOverlay.color = color;
     }
 
     private void PlayScaleFeedback(Transform target, float peakScale)

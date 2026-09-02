@@ -38,7 +38,11 @@ public static class GameTool
     // }
     public static void ReloadCurrentScene()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        if (SceneLoader.Instance != null)
+            SceneLoader.Instance.ReloadCurrentScene();
+        else
+            UnityEngine.SceneManagement.SceneManager.LoadScene(
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
     
     public static bool IsNull(this object obj)

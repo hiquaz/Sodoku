@@ -13,6 +13,13 @@ namespace Meowdoku.Home
         public TMP_Text currentLevelText;
         public TMP_Text dailyTimeCounterText;
 
+        [SerializeField] private UIEntranceAnimator _animator;
+
+        public void OpenHome()
+        {
+            _animator?.Play();
+        }
+        
         public void SetCurrentLevel(int levelIndex)
         {
             if (currentLevelText != null)

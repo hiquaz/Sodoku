@@ -396,7 +396,10 @@ namespace Meowdoku.Runtime
             if (_levelSelectionService.HasNextLevel())
             {
                 _levelSelectionService.SelectNextLevel();
-                SceneManager.LoadScene(SceneNames.Gameplay);
+                if (SceneLoader.Instance != null)
+                    SceneLoader.Instance.ReloadCurrentScene();
+                else
+                    SceneManager.LoadScene(SceneNames.Gameplay);
                 return;
             }
 
@@ -405,7 +408,10 @@ namespace Meowdoku.Runtime
 
         private void GoHome()
         {
-            SceneManager.LoadScene(SceneNames.Home);
+            if (SceneLoader.Instance != null)
+                SceneLoader.Instance.LoadHome();
+            else
+                SceneManager.LoadScene(SceneNames.Home);
         }
 
         private void RefreshBoard()

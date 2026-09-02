@@ -920,13 +920,14 @@ GameObject:
   m_Component:
   - component: {fileID: 4379884945600588752}
   - component: {fileID: 188081580106047089}
+  - component: {fileID: 3718755850765545195}
   m_Layer: 5
   m_Name: Holder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &4379884945600588752
 RectTransform:
   m_ObjectHideFlags: 0
@@ -960,6 +961,55 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &3718755850765545195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9097243826709330746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f43def40053705e42a80e7d1d2162d1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEntranceAnimator
+  playOnEnable: 1
+  entries:
+  - target: {fileID: 4160076450821549106}
+    animationType: 2
+    direction: 0
+    distance: 300
+    duration: 0.3
+    delay: 0
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 8284751650232754713}
+    animationType: 5
+    direction: 1
+    distance: 300
+    duration: 0.3
+    delay: 0.2
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 22810511588279935}
+    animationType: 5
+    direction: 1
+    distance: 300
+    duration: 0.3
+    delay: 0.3
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 1371906855231756301}
+    animationType: 4
+    direction: 3
+    distance: 300
+    duration: 0.3
+    delay: 0.4
+    ease: 27
+    startScale: 0.8
+  onPlay:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1107653188336758113
 PrefabInstance:
   m_ObjectHideFlags: 0

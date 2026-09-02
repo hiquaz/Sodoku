@@ -38,6 +38,8 @@ namespace Meowdoku.Home
             selectLevel.BackRequested += ShowHome;
 
             RefreshHomeView();
+            
+            uiController.homeView.OpenHome();
         }
 
         public void Dispose()
@@ -75,6 +77,7 @@ namespace Meowdoku.Home
             {
                 uiController.selectLevel?.ClosePopup();
             }
+            uiController.homeView.OpenHome();
         }
 
         private void RefreshHomeView()

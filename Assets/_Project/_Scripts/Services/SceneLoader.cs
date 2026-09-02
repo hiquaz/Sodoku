@@ -7,6 +7,8 @@ using UnityEngine.SceneManagement;
 
 public class SceneLoader : Singleton<SceneLoader>
 {
+    private const string LoadingScreenResourcePath = "LoadingScreen";
+
     public const string HomeScene = "Home";
     public const string SudokuScene = "Sodoku"; // Đổi lại nếu scene của bạn tên Sudoku
 
@@ -29,6 +31,22 @@ public class SceneLoader : Singleton<SceneLoader>
     public event Action<float> OnProgressChanged;
     public event Action<string> OnLoadStarted;
     public event Action<string> OnLoadCompleted;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (Instance != null)
+            return;
+
+        SceneLoader prefab = Resources.Load<SceneLoader>(LoadingScreenResourcePath);
+        if (prefab == null)
+        {
+            Debug.LogError($"Missing Resources/{LoadingScreenResourcePath} prefab.");
+            return;
+        }
+
+        Instantiate(prefab.gameObject);
+    }
 
     public override void Awake()
     {

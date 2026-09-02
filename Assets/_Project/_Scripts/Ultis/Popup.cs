@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 public class Popup : MonoBehaviour
@@ -29,6 +30,7 @@ public class Popup : MonoBehaviour
         _defaultPosition = popup.anchoredPosition;
     }
 
+    [Button]
     public virtual void OpenPopup()
     {
         if (IsProcessing || IsOpening) return;
@@ -60,7 +62,7 @@ public class Popup : MonoBehaviour
 
         OnOpenPopup?.Invoke();
     }
-
+    [Button]
     public virtual void ClosePopup()
     {
         if (IsProcessing || !IsOpening) return;
