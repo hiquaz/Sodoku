@@ -46,7 +46,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.527
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -143,4 +143,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundMusic
   audioSource: {fileID: 315645805806862660}
-  musicClip: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 9dc935496c40342d4b50f5daa395963a, type: 3}

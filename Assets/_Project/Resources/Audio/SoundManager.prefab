@@ -145,19 +145,19 @@ MonoBehaviour:
   audioSource: {fileID: 6999819079076418306}
   sounds:
   - id: 0
-    clip: {fileID: 8300000, guid: 32d4b1811dda14a6cb9e059ee8ad17d2, type: 3}
-    volume: 0.8
+    clip: {fileID: 8300000, guid: 3787a8c081d804f02b539a5ca2d85af2, type: 3}
+    volume: 1
     cooldown: 0.05
   - id: 1
-    clip: {fileID: 8300000, guid: dc6614beca09347ec9b258f12d154bdd, type: 3}
+    clip: {fileID: 8300000, guid: 1b11ccf1a27fcc9429ac2a393b039c9b, type: 3}
     volume: 0.55
     cooldown: 0.06
   - id: 2
-    clip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
+    clip: {fileID: 8300000, guid: 2eb3dadce8177471996f94d099823504, type: 3}
     volume: 0.85
     cooldown: 0.08
   - id: 3
-    clip: {fileID: 8300000, guid: c5e2a73ad4706440f93bf05df0b465fe, type: 3}
+    clip: {fileID: 8300000, guid: ad0d280f240884856b6e9fd940832aa6, type: 3}
     volume: 0.85
     cooldown: 0.12
   - id: 4
@@ -165,14 +165,18 @@ MonoBehaviour:
     volume: 0.8
     cooldown: 0.15
   - id: 5
-    clip: {fileID: 8300000, guid: a235d590ef2a04d1b85b61ef4c21337c, type: 3}
+    clip: {fileID: 8300000, guid: 32d4b1811dda14a6cb9e059ee8ad17d2, type: 3}
     volume: 0.8
     cooldown: 0.08
   - id: 6
-    clip: {fileID: 8300000, guid: 2c5292ba5cf254919a6b9e2b18e04f49, type: 3}
+    clip: {fileID: 8300000, guid: 21146bd8b579c4dfc973726fd350a29b, type: 3}
     volume: 1
     cooldown: 0.5
   - id: 7
     clip: {fileID: 8300000, guid: 32d4b1811dda14a6cb9e059ee8ad17d2, type: 3}
     volume: 0.35
     cooldown: 0.08
+  - id: 8
+    clip: {fileID: 8300000, guid: 994a2fb84616d44cba6883d4d8b1125f, type: 3}
+    volume: 0
+    cooldown: 0

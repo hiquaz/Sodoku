@@ -2546,7 +2546,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0.00030797903}
-  m_SizeDelta: {x: 0, y: 480.9221}
+  m_SizeDelta: {x: 0, y: 491.9221}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &627789282
 MonoBehaviour:
@@ -3747,6 +3747,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1073172896}
   - component: {fileID: 1073172897}
+  - component: {fileID: 1073172898}
   m_Layer: 5
   m_Name: Holder
   m_TagString: Untagged
@@ -3789,6 +3790,39 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1073172898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073172895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f43def40053705e42a80e7d1d2162d1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEntranceAnimator
+  playOnEnable: 1
+  entries:
+  - target: {fileID: 2098016227}
+    animationType: 1
+    direction: 2
+    distance: 300
+    duration: 0.4
+    delay: 0.28
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 672697568}
+    animationType: 5
+    direction: 1
+    distance: 300
+    duration: 0.4
+    delay: 0.28
+    ease: 27
+    startScale: 0.8
+  onPlay:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1111225512
 GameObject:
   m_ObjectHideFlags: 0
@@ -5196,6 +5230,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1589992892}
+  - component: {fileID: 1589992893}
   m_Layer: 5
   m_Name: Decor
   m_TagString: Untagged
@@ -5226,6 +5261,55 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 163.46442}
   m_SizeDelta: {x: 0, y: 326.9288}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1589992893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1589992891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f43def40053705e42a80e7d1d2162d1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEntranceAnimator
+  playOnEnable: 1
+  entries:
+  - target: {fileID: 89854384}
+    animationType: 1
+    direction: 3
+    distance: 300
+    duration: 0.4
+    delay: 0.28
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 411387020}
+    animationType: 5
+    direction: 3
+    distance: 300
+    duration: 0.4
+    delay: 0.48
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 1426318318}
+    animationType: 1
+    direction: 0
+    distance: 300
+    duration: 0.4
+    delay: 0.38
+    ease: 27
+    startScale: 0.8
+  - target: {fileID: 1049405735}
+    animationType: 1
+    direction: 1
+    distance: 300
+    duration: 0.4
+    delay: 0.38
+    ease: 27
+    startScale: 0.8
+  onPlay:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1620329526
 GameObject:
   m_ObjectHideFlags: 0
@@ -6420,7 +6504,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Home.SelectLevel
   canvas: {fileID: 1073172897}
-  popup: {fileID: 47970215}
+  popup: {fileID: 34778524}
   openDuration: 0.28
   closeDuration: 0.18
   startScale: 0.85
@@ -7266,7 +7350,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 495.5, y: -142.46104}
+  m_AnchoredPosition: {x: 495.5, y: -153.46104}
   m_SizeDelta: {x: 276.6755, y: 276.9221}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2122037750
