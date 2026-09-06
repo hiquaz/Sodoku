@@ -116,6 +116,16 @@ public class BoardPresenter : MonoBehaviour
         Debug.Log(message);
     }
 
+    public void ShowCorrectFeedback(int combo)
+    {
+        if (messageView != null) messageView.ShowCorrect(combo);
+    }
+
+    public void ShowWrongFeedback()
+    {
+        if (messageView != null) messageView.ShowWrong();
+    }
+
     private void SubscribeInput()
     {
         boardView.CellPointerDown += OnCellPointerDown;

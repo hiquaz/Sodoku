@@ -2,16 +2,18 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Meowdoku.Home
 {
     public class SelectLevelItemViewOld : MonoBehaviour, IPointerClickHandler
     {
+        [SerializeField] private Image _frame;
         [SerializeField] private TMP_Text _levelText;
         [SerializeField] private StarGroup _starGroup;
         [SerializeField] private GameObject _lockIcon;
         [SerializeField] private GameObject _currentFrame;
-
+        [SerializeField] private Material _grayScale;
         private int _levelIndex;
         private bool _isLocked;
         private Action<int> _clicked;
@@ -39,7 +41,13 @@ namespace Meowdoku.Home
                 _levelText.text = (levelIndex + 1).ToString();
 
             if (_starGroup != null)
+            {
                 _starGroup.SetStar(stars);
+                _starGroup.gameObject.SetActive(!isLocked);
+            }
+
+            if (_frame != null)
+                _frame.material = isLocked ? _grayScale : null;
 
             SetActive(_lockIcon, isLocked);
             SetActive(_currentFrame, isCurrent);

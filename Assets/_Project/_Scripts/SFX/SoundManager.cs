@@ -74,6 +74,13 @@ public sealed class SoundManager : MonoBehaviour
         lastPlayTimes[id] = now;
     }
 
+    public void PlayVoice(AudioClip clip, float volume = 1f)
+    {
+        if (audioSource == null || clip == null || userData == null || !userData.soundEnabled)
+            return;
+        audioSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)

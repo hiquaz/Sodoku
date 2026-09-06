@@ -8,5 +8,6 @@ public enum SoundId
     StarGain = 5,
     LevelComplete = 6,
     UiHover = 7,
-    LevelFail = 8
+    LevelFail = 8,
+    Popup = 9
 }

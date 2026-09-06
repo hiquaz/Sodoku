@@ -10,9 +10,11 @@ namespace Meowdoku.Home
         [SerializeField] private SelectLevelItemViewOld itemViewOld;
         [SerializeField] private Transform _contentHolder;
         [SerializeField] private Button _closeButton;
+        [SerializeField] private ScrollRect _scrollRect;
        
         private UserData _userData;
         private ILevelSelectionService _levelSelectionService;
+        private Coroutine _scrollRoutine;
 
         public event Action<int> LevelSelected;
         public event Action BackRequested;
@@ -20,6 +22,8 @@ namespace Meowdoku.Home
         protected override void Awake()
         {
             base.Awake();
+            if (_scrollRect == null)
+                _scrollRect = GetComponentInChildren<ScrollRect>(true);
             if (_closeButton != null)
                 _closeButton.onClick.AddListener(OnBackClicked);
         }
@@ -46,6 +50,7 @@ namespace Meowdoku.Home
                 Mathf.Clamp(userData.highestUnlockedLevelIndex, 0, Mathf.Max(0, _levelSelectionService.LevelCount - 1));
 
             itemViewOld.gameObject.SetActive(false);
+            RectTransform currentItem = null;
 
             for (var i = 0; i < _levelSelectionService.LevelCount; i++)
             {
@@ -55,10 +60,49 @@ namespace Meowdoku.Home
                 var progress = FindProgress(userData, levelId, i);
                 var item = Instantiate(itemViewOld, _contentHolder);
                 item.gameObject.SetActive(true);
-                item.Setup(i, i > highestUnlockedLevelIndex, i == _levelSelectionService.CurrentLevelIndex,
+                var isCurrent = i == highestUnlockedLevelIndex;
+                item.Setup(i, i > highestUnlockedLevelIndex, isCurrent,
                     progress?.bestStars ?? 0,
                     OnItemSelected);
+                if (isCurrent)
+                    currentItem = item.transform as RectTransform;
             }
+
+            if (_scrollRoutine != null)
+                StopCoroutine(_scrollRoutine);
+            _scrollRoutine = StartCoroutine(ScrollToItemNextFrame(currentItem));
+        }
+
+        private System.Collections.IEnumerator ScrollToItemNextFrame(RectTransform target)
+        {
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            _scrollRoutine = null;
+
+            if (_scrollRect == null || target == null || _scrollRect.content == null)
+                yield break;
+
+            var viewport = _scrollRect.viewport != null
+                ? _scrollRect.viewport
+                : _scrollRect.transform as RectTransform;
+            if (viewport == null)
+                yield break;
+
+            var contentBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                _scrollRect.content, _scrollRect.content);
+            var targetBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                _scrollRect.content, target);
+            var scrollableHeight = contentBounds.size.y - viewport.rect.height;
+            if (scrollableHeight <= 0f)
+            {
+                _scrollRect.verticalNormalizedPosition = 1f;
+                yield break;
+            }
+
+            var distanceFromTop = contentBounds.max.y - targetBounds.center.y;
+            var desiredOffset = distanceFromTop - viewport.rect.height * 0.5f;
+            _scrollRect.verticalNormalizedPosition =
+                1f - Mathf.Clamp01(desiredOffset / scrollableHeight);
         }
 
         private void ClearItems()

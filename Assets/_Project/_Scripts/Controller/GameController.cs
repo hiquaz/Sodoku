@@ -26,7 +26,7 @@ namespace Meowdoku.Runtime
         private bool _gameEnded;
         private bool _isPaused;
         private CancellationTokenSource _popupDelayCancellation;
-        private const int MaxHints = 5;
+        private float _nextHintRefreshTime;
         
         public GameController(
             GameplayLevelContext levelContext,
@@ -46,6 +46,8 @@ namespace Meowdoku.Runtime
         public void Initialize()
         {
             _userData.CheckNullableObject();
+            if (_userData.RefreshDailyHints(DateTime.Now, HintResetInterval))
+                GameTool.SaveUserData(_userData);
             SetUpUI();
             CreateLevel();
         }
@@ -64,7 +66,9 @@ namespace Meowdoku.Runtime
             _gameEnded = false;
             _isPaused = false;
             _session = PuzzleSessionFactory.Create(puzzleDefinition);
-            _scoreService.Reset(puzzleDefinition.Solution.CatPositions.Count, _levelContext.LevelAsset.scoring);
+            var scoring = _levelContext.LevelAsset.scoring.Clone();
+            scoring.ComboWindowSeconds = GameplayBalance.ComboWindowSeconds;
+            _scoreService.Reset(puzzleDefinition.Solution.CatPositions.Count, scoring);
 
             _boardPresenter.InputEnabled = true;
             _boardPresenter.Initialize(_session.Level);
@@ -73,12 +77,13 @@ namespace Meowdoku.Runtime
             RefreshBoard();
             
             _uiController.gameplayView?.SetLevel(_levelContext.LevelIndex);
-            _uiController.gameplayView?.SetHints(_userData.hintCount, MaxHints);
+            RefreshHintState(true);
             
             RefreshHud();
             _uiController.levelComplete?.SetDefault();
             _uiController.levelFail?.SetDefault();
             _uiController.settingPopup?.SetDefault();
+            _uiController.ResetConfetti();
         }
         public void Tick()
         {
@@ -86,6 +91,7 @@ namespace Meowdoku.Runtime
                 return;
 
             _scoreService.Tick(Time.deltaTime);
+            RefreshHintState(false);
             RefreshHud();
         }
 
@@ -199,6 +205,7 @@ namespace Meowdoku.Runtime
         }
         private void UseHint()
         {
+            RefreshHintState(true);
             if (!CanPlay() || _userData.hintCount <= 0)
                 return;
 
@@ -223,7 +230,7 @@ namespace Meowdoku.Runtime
 
             _userData.hintCount--;
             GameTool.SaveUserData(_userData);
-            _uiController.gameplayView.SetHints(_userData.hintCount, MaxHints);
+            RefreshHintState(true);
             RefreshBoard();
             _boardPresenter.PlayAlreadyRevealedCatFeedback(selected);
             SoundManager.Instance?.Play(SoundId.Hint);
@@ -232,6 +239,26 @@ namespace Meowdoku.Runtime
             if (_session.IsWin())
                 CompleteLevel();
         }
+
+        private void RefreshHintState(bool force)
+        {
+            if (!force && Time.unscaledTime < _nextHintRefreshTime)
+                return;
+
+            _nextHintRefreshTime = Time.unscaledTime + 1f;
+            var now = DateTime.Now;
+            if (_userData.RefreshDailyHints(now, HintResetInterval))
+                GameTool.SaveUserData(_userData);
+            _uiController.gameplayView?.SetHints(
+                _userData.hintCount,
+                GameplayBalance.DailyHintCount,
+                _userData.GetTimeUntilHintReset(now, HintResetInterval));
+        }
+
+        private TimeSpan HintResetInterval =>
+            _uiController.gameplayView != null
+                ? _uiController.gameplayView.HintResetInterval
+                : TimeSpan.FromHours(6);
 
         private void Undo()
         {
@@ -288,7 +315,7 @@ namespace Meowdoku.Runtime
             {
                 _scoreService.RegisterCorrectCat();
                 _boardPresenter.PlayCatFeedback(index);
-                _boardPresenter.ShowMessage("Correct");
+                _boardPresenter.ShowCorrectFeedback(_scoreService.State.Combo);
             }
 
             if (result == CellCheckResult.AlreadyRevealedCat)
@@ -298,7 +325,7 @@ namespace Meowdoku.Runtime
             {
                 _scoreService.RegisterWrongPick();
                 _boardPresenter.PlayWrongFeedback(index);
-                _boardPresenter.ShowMessage("Chon sai");
+                _boardPresenter.ShowWrongFeedback();
             }
 
             CellChecked?.Invoke(index, result);
@@ -351,6 +378,7 @@ namespace Meowdoku.Runtime
         {
             _gameEnded = true;
             _boardPresenter.InputEnabled = false;
+            _uiController.PlayConfetti();
 
             _scoreService.Complete();
             var state = _scoreService.State;

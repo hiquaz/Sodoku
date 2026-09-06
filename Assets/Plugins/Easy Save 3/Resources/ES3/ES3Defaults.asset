@@ -43,6 +43,7 @@ MonoBehaviour:
     - MCPForUnity.Runtime
     - Meowdoku.Application
     - Meowdoku.Domain
+    - ParticleImage
     - UniTask
     - UniTask.Addressables
     - UniTask.DOTween

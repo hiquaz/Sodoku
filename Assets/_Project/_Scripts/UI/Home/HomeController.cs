@@ -29,6 +29,7 @@ namespace Meowdoku.Home
 
         public void Initialize()
         {
+            SelectHighestUnlockedLevel();
             homeView.continueButton?.onClick.AddListener(ContinueCurrentLevel);
             homeView.selectLevelButton?.onClick.AddListener(ShowSelectLevel);
             homeView.dailyPuzzleButton?.onClick.AddListener(ContinueCurrentLevel);
@@ -52,7 +53,11 @@ namespace Meowdoku.Home
             selectLevel.BackRequested -= ShowHome;
         }
 
-        private void ContinueCurrentLevel() => LoadGameplay();
+        private void ContinueCurrentLevel()
+        {
+            SelectHighestUnlockedLevel();
+            LoadGameplay();
+        }
 
         private void ShowSelectLevel()
         {
@@ -82,8 +87,21 @@ namespace Meowdoku.Home
 
         private void RefreshHomeView()
         {
-            homeView.SetCurrentLevel(levelSelectionService.CurrentLevelIndex);
+            homeView.SetCurrentLevel(GetHighestUnlockedLevelIndex());
             homeView.SetContinueInteractable(levelSelectionService.LevelCount > 0);
+        }
+
+        private int GetHighestUnlockedLevelIndex()
+        {
+            return Math.Min(
+                Math.Max(0, userData.highestUnlockedLevelIndex),
+                Math.Max(0, levelSelectionService.LevelCount - 1));
+        }
+
+        private void SelectHighestUnlockedLevel()
+        {
+            if (levelSelectionService.LevelCount > 0)
+                levelSelectionService.SelectLevel(GetHighestUnlockedLevelIndex());
         }
 
         private static void LoadGameplay()

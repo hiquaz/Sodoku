@@ -161,7 +161,7 @@ MonoBehaviour:
     volume: 0.85
     cooldown: 0.12
   - id: 4
-    clip: {fileID: 8300000, guid: b99da9a57308d4ba1bee1cf1d9038376, type: 3}
+    clip: {fileID: 8300000, guid: d9697a8f11ef64376baa2dba5be2c6f8, type: 3}
     volume: 0.8
     cooldown: 0.15
   - id: 5
@@ -178,5 +178,9 @@ MonoBehaviour:
     cooldown: 0.08
   - id: 8
     clip: {fileID: 8300000, guid: 994a2fb84616d44cba6883d4d8b1125f, type: 3}
-    volume: 0
+    volume: 0.45
     cooldown: 0
+  - id: 9
+    clip: {fileID: 8300000, guid: 27999f1915ee74a39bad0a2aecc8e31c, type: 3}
+    volume: 0.5
+    cooldown: 0.08

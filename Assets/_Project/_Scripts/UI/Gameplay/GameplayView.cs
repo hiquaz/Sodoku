@@ -7,6 +7,11 @@ namespace Meowdoku.Gameplay
 {
     public class GameplayView : MonoBehaviour
     {
+        [Header("Hint Settings")]
+        [SerializeField, Min(0.1f)] private float hintResetHours = 6f;
+
+        public System.TimeSpan HintResetInterval => System.TimeSpan.FromHours(hintResetHours);
+
         public TMP_Text levelText;
         public TMP_Text targetText;
         public NumberCounterText scoreText;
@@ -71,11 +76,19 @@ namespace Meowdoku.Gameplay
         }
         public void SetLevel(int levelIndex) => SetText(levelText, $"Level {levelIndex + 1}");
         
-        public void SetHints(int current, int maximum)
+        public void SetHints(int current, int maximum, System.TimeSpan timeUntilReset)
         {
             current = Mathf.Clamp(current, 0, maximum);
-            SetText(hintCountText, $"Hint <color=green>{current}/{maximum}</color>");
+            if (current > 0)
+                SetText(hintCountText, $"Hint <color=green>{current}/{maximum}</color>");
+            else
+                SetText(hintCountText, $"Reset <color=green>{Mathf.FloorToInt((float)timeUntilReset.TotalHours):00}:{timeUntilReset.Minutes:00}:{timeUntilReset.Seconds:00}</color>");
             if (hintButton != null) hintButton.interactable = current > 0;
+        }
+
+        public void SetHints(int current, int maximum)
+        {
+            SetHints(current, maximum, System.TimeSpan.Zero);
         }
         
         private void SetText(TMP_Text text, string value)

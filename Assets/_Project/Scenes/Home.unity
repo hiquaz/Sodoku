@@ -1183,7 +1183,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_text
-      value: Ready
+      value: COMMING SOON
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontSize
@@ -1191,15 +1191,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.18823531
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.5254902
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.86666673
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontSizeBase
@@ -1207,7 +1207,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4281370333
+      value: 4294967295
       objectReference: {fileID: 0}
     - target: {fileID: 6856313376833065069, guid: 1ae7d8160fc9aee469dd12bd3c766d32, type: 3}
       propertyPath: m_HorizontalAlignment
@@ -1335,6 +1335,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 47f42d7166b14db46889dfac9364600d, type: 3}
+    - target: {fileID: 5856048073689948628, guid: bbd41d757f1a4f64980e1364558a96b6, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5856499029205377255, guid: bbd41d757f1a4f64980e1364558a96b6, type: 3}
       propertyPath: m_Color.b
       value: 0.5294118
@@ -1557,7 +1561,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &341120971
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3685,7 +3689,7 @@ MonoBehaviour:
   useGlobalAngle: 0
   offsetAngle: 90
   offsetDistance: 12
-  offset: {x: 0.00000071525574, y: -11.999999}
+  offset: {x: 0.00000071525585, y: -12}
   color: {r: 0, g: 0, b: 0, a: 0.6}
   inset: 0
   blendMode: 0
@@ -4900,7 +4904,7 @@ MonoBehaviour:
   useGlobalAngle: 0
   offsetAngle: 90
   offsetDistance: 12
-  offset: {x: 0.00000071525574, y: -11.999999}
+  offset: {x: 0.00000071525585, y: -12}
   color: {r: 0, g: 0, b: 0, a: 0.6}
   inset: 0
   blendMode: 0
@@ -5039,6 +5043,7 @@ GameObject:
   - component: {fileID: 1504869636}
   - component: {fileID: 1504869637}
   - component: {fileID: 1504869638}
+  - component: {fileID: 1504869639}
   m_Layer: 5
   m_Name: Holder
   m_TagString: Untagged
@@ -5146,6 +5151,21 @@ MonoBehaviour:
   onPlay:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1504869639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504869635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f45dd5ab7beab94ca45650c14b2ed01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundObject
+  playOnStart: 1
+  delay: 0.2
+  soundId: 9
 --- !u!1 &1554745287
 GameObject:
   m_ObjectHideFlags: 0
@@ -5535,7 +5555,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1636680383
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5568,7 +5588,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.6399878, g: 1, b: 0.5707547, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6514,6 +6534,7 @@ MonoBehaviour:
   itemViewOld: {fileID: 2122037750}
   _contentHolder: {fileID: 627789281}
   _closeButton: {fileID: 643025722}
+  _scrollRect: {fileID: 47970216}
 --- !u!1 &1935829417
 GameObject:
   m_ObjectHideFlags: 0
@@ -6923,6 +6944,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1892121751460645114, guid: 8ae621b78d4539944a07c9ecabf1c90b, type: 3}
   m_PrefabInstance: {fileID: 2041188388}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2041188390 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3280417900577976865, guid: 8ae621b78d4539944a07c9ecabf1c90b, type: 3}
+  m_PrefabInstance: {fileID: 2041188388}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1001 &2056599830
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7365,10 +7397,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a04588faa37940b68ca79472a45f0d6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Meowdoku.Home.SelectLevelItemView
+  _frame: {fileID: 2041188390}
   _levelText: {fileID: 1805421490}
   _starGroup: {fileID: 460609686}
   _lockIcon: {fileID: 1337074510}
   _currentFrame: {fileID: 1636680382}
+  _grayScale: {fileID: 2100000, guid: 95f3e87462a288d479d880a90fa1fde8, type: 2}
 --- !u!114 &2122037751
 MonoBehaviour:
   m_ObjectHideFlags: 0

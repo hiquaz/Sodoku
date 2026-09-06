@@ -12,6 +12,7 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
     [SerializeField] private Image background;
     [SerializeField] private Image catIcon;
     [SerializeField] private Image crossIcon;
+    [SerializeField] private Sprite[] capybaraSprites;
 
     [Header("Desktop Hover")]
     [SerializeField] private Image hoverOverlay;
@@ -64,6 +65,8 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
         if (background != null)
             background.color = backgroundColor;
 
+        SelectCapybaraSprite();
+
         SetHoverAlphaImmediate(0f);
 
         if (debugText != null)
@@ -90,6 +93,23 @@ public class CellView : MonoBehaviour, ICellView, IPointerClickHandler, IPointer
     public void PlayCatFeedback()
     {
         PlayScaleFeedback(catIcon != null ? catIcon.transform : transform, catPopScale);
+    }
+
+    private void SelectCapybaraSprite()
+    {
+        if (catIcon == null || capybaraSprites == null || capybaraSprites.Length == 0)
+            return;
+
+        var start = UnityEngine.Random.Range(0, capybaraSprites.Length);
+        for (var offset = 0; offset < capybaraSprites.Length; offset++)
+        {
+            var sprite = capybaraSprites[(start + offset) % capybaraSprites.Length];
+            if (sprite == null)
+                continue;
+            catIcon.sprite = sprite;
+            catIcon.preserveAspect = true;
+            return;
+        }
     }
 
     public void PlayWrongFeedback()
