@@ -8,6 +8,10 @@ public class SettingPopup : Popup
     [SerializeField] private SettingButton _musicButton;
     
     [SerializeField] private Button _closeButton;
+    [SerializeField] private Button _feedbackButton;
+
+    [SerializeField] private string _feedbackLink =
+        "https://docs.google.com/forms/d/e/1FAIpQLSeJVcVB6YO3AhOnYnNjY7Ij4Jb-NWuABGcUoe6i42dkNIDNIg/viewform?usp=publish-editor";
 
     [Inject(Optional = true)] private UserData _userData;
 
@@ -19,6 +23,7 @@ public class SettingPopup : Popup
             _userData = GameTool.LoadUserData();
 
         _closeButton?.onClick.AddListener(ClosePopup);
+        _feedbackButton?.onClick.AddListener(OpenFeedback);
         _soundButton?.AddEventOnClick(ToggleSound);
         _musicButton?.AddEventOnClick(ToggleMusic);
         RefreshButtons();
@@ -61,6 +66,18 @@ public class SettingPopup : Popup
         _musicButton?.SetState(_userData.musicEnabled);
     }
 
+    private void OpenFeedback()
+    {
+        if (!System.Uri.TryCreate(_feedbackLink, System.UriKind.Absolute, out var uri)
+            || (uri.Scheme != System.Uri.UriSchemeHttp && uri.Scheme != System.Uri.UriSchemeHttps))
+        {
+            Debug.LogWarning("SettingPopup feedback link is empty or invalid.", this);
+            return;
+        }
+
+        Application.OpenURL(uri.AbsoluteUri);
+    }
+
     private static void AnimateButton(SettingButton settingButton, bool isOn)
     {
         if (isOn)
@@ -72,6 +89,7 @@ public class SettingPopup : Popup
     protected override void OnDestroy()
     {
         _closeButton?.onClick.RemoveListener(ClosePopup);
+        _feedbackButton?.onClick.RemoveListener(OpenFeedback);
 
         if (_soundButton != null && _soundButton.settingBtn != null)
             _soundButton.settingBtn.onClick.RemoveListener(ToggleSound);
