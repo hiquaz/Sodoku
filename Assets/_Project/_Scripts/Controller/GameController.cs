@@ -13,6 +13,7 @@ namespace Meowdoku.Runtime
 {
     public sealed class GameController : IInitializable, ITickable, IDisposable
     {
+        public event Action<CellIndex, CellCheckResult> CellChecked;
         private readonly GameplayLevelContext _levelContext;
         private readonly BoardPresenter _boardPresenter;
         private readonly IGameplayScoreService _scoreService;
@@ -300,6 +301,8 @@ namespace Meowdoku.Runtime
                 _boardPresenter.ShowMessage("Chon sai");
             }
 
+            CellChecked?.Invoke(index, result);
+
             RefreshHud();
 
             if (_scoreService.State.IsFailed)
@@ -359,6 +362,24 @@ namespace Meowdoku.Runtime
             WaitShowComplete(state, isNewHighScore);
             
             //_popupView?.ShowComplete(state.Score, state.Stars);
+        }
+
+        public void ApplyTutorialCrosses(IEnumerable<CellIndex> cells)
+        {
+            if (!CanPlay() || cells == null)
+                return;
+
+            foreach (var index in cells)
+            {
+                if (!_session.Level.IsWithinBounds(index.X, index.Y))
+                    continue;
+                if (_session.State.GetCell(index.X, index.Y) != CellState.Empty)
+                    continue;
+
+                _session.TryToggleCross(index.X, index.Y);
+            }
+
+            RefreshBoard();
         }
 
         private async void WaitShowComplete(GameplayScoreState state, bool isNewHighScore)

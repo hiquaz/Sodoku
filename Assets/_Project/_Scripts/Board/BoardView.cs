@@ -32,6 +32,9 @@ public class BoardView : MonoBehaviour
     public event Action<CellIndex> CellPointerEntered;
     public event Action<CellIndex> CellPointerUp;
 
+    public int Width => width;
+    public int Height => height;
+
     public void Initialize(LevelData levelData)
     {
         if (levelData == null)
@@ -111,7 +114,7 @@ public class BoardView : MonoBehaviour
         CellClicked?.Invoke(index);
     }
 
-    private CellView GetCell(CellIndex index)
+    public CellView GetCell(CellIndex index)
     {
         if (cells == null)
             return null;
@@ -119,6 +122,12 @@ public class BoardView : MonoBehaviour
             return null;
 
         return cells[index.ToFlatIndex(width)];
+    }
+
+    public RectTransform GetCellRect(CellIndex index)
+    {
+        var cell = GetCell(index);
+        return cell != null ? cell.transform as RectTransform : null;
     }
 
     private void OnCellPointerDown(CellIndex index)

@@ -1093,6 +1093,7 @@ GameObject:
   - component: {fileID: 2098934805}
   - component: {fileID: 2098934807}
   - component: {fileID: 2098934806}
+  - component: {fileID: 2098934808}
   m_Layer: 5
   m_Name: Avatar
   m_TagString: Untagged
@@ -1157,6 +1158,31 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2098934804}
   m_CullTransparentMesh: 1
+--- !u!114 &2098934808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2098934804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f43def40053705e42a80e7d1d2162d1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIEntranceAnimator
+  playOnEnable: 1
+  entries:
+  - target: {fileID: 2098934805}
+    animationType: 5
+    direction: 2
+    distance: 300
+    duration: 0.4
+    delay: 0.1
+    ease: 27
+    startScale: 0.8
+  onPlay:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &5009750884504730958
 PrefabInstance:
   m_ObjectHideFlags: 0

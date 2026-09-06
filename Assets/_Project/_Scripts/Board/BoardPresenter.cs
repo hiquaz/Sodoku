@@ -2,6 +2,7 @@ using System;
 using Meowdoku.Domain;
 using UnityEngine;
 using Zenject;
+using System.Collections.Generic;
 
 public class BoardPresenter : MonoBehaviour
 {
@@ -13,6 +14,13 @@ public class BoardPresenter : MonoBehaviour
     private BoardState currentState;
 
     public bool InputEnabled { get; set; } = true;
+    public Func<CellIndex, bool> InputFilter { get; set; }
+    public bool SuppressSingleTap { get; set; }
+
+    public void CancelInput()
+    {
+        inputController?.Cancel();
+    }
 
     public event Action<CellIndex> CellTapped;
     public event Action<CellIndex> CellDoubleTapped;
@@ -145,6 +153,8 @@ public class BoardPresenter : MonoBehaviour
     {
         if (!InputEnabled)
             return;
+        if (InputFilter != null && !InputFilter(index))
+            return;
         if (currentState == null)
             return;
 
@@ -158,6 +168,8 @@ public class BoardPresenter : MonoBehaviour
     {
         if (!InputEnabled)
             return;
+        if (InputFilter != null && !InputFilter(index))
+            return;
 
         inputController.OnCellPointerEnter(index);
     }
@@ -166,12 +178,19 @@ public class BoardPresenter : MonoBehaviour
     {
         if (!InputEnabled)
             return;
+        if (InputFilter != null && !InputFilter(index))
+        {
+            inputController.Cancel();
+            return;
+        }
 
         inputController.OnCellPointerUp(index, Time.unscaledTime);
     }
 
     private void OnCellTapped(CellIndex index)
     {
+        if (SuppressSingleTap)
+            return;
         CellTapped?.Invoke(index);
     }
 

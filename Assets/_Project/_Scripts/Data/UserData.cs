@@ -16,6 +16,7 @@ public sealed class UserData
     public float musicVolume = 1f;
     public int hintCount = 3;
     public bool boostersInitialized;
+    public bool gameplayTutorialCompleted;
     public List<LevelProgressData> levels = new List<LevelProgressData>();
 
     public void CheckNullableObject()
