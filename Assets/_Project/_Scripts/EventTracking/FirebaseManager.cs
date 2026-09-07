@@ -123,7 +123,13 @@ namespace Meowdoku.Analytics
             while (PendingEvents.Count > 0)
                 PendingEvents.Dequeue().Invoke();
             InitializationCompleted?.Invoke(true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Debug.Log("Firebase Analytics WebGL bridge initialized; waiting for gtag.js.");
+#elif UNITY_EDITOR
+            Debug.Log("Firebase Analytics Editor preview initialized.");
+#else
             Debug.Log("Firebase initialized successfully.");
+#endif
         }
 
         private void OnDestroy()

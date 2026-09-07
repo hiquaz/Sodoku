@@ -1,34 +1,39 @@
 mergeInto(LibraryManager.library, {
   $CapydokuFirebase: {
     promise: null,
+    measurementId: "G-N0NLSQSB0L",
     initialize: function () {
       if (CapydokuFirebase.promise) return CapydokuFirebase.promise;
-      var config = {
-        apiKey: "AIzaSyBGZ40xFfgPdE0_piffx2GJIthHYUdZJcY",
-        authDomain: "capydoku-242f8.firebaseapp.com",
-        projectId: "capydoku-242f8",
-        storageBucket: "capydoku-242f8.firebasestorage.app",
-        messagingSenderId: "332796071536",
-        appId: "1:332796071536:web:d8f3801c4d3730d27aeeb5",
-        measurementId: "G-N0NLSQSB0L"
-      };
-      CapydokuFirebase.promise = Promise.all([
-        import("https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/12.18.0/firebase-analytics.js")
-      ]).then(function (modules) {
-        var appModule = modules[0];
-        var analyticsModule = modules[1];
-        var app = appModule.getApps().length > 0 ? appModule.getApp() : appModule.initializeApp(config);
-        return analyticsModule.isSupported().then(function (supported) {
-          if (!supported) {
-            console.warn("Firebase Analytics is not supported by this browser.");
-            return null;
-          }
-          return { analytics: analyticsModule.getAnalytics(app), logEvent: analyticsModule.logEvent };
+      CapydokuFirebase.promise = new Promise(function (resolve) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", CapydokuFirebase.measurementId, {
+          send_page_view: false,
+          debug_mode: true,
+          cookie_flags: "SameSite=None;Secure"
         });
-      }).catch(function (error) {
-        console.error("Firebase initialization failed:", error);
-        return null;
+
+        var scriptId = "capydoku-gtag-script";
+        if (document.getElementById(scriptId)) {
+          resolve(true);
+          return;
+        }
+
+        var script = document.createElement("script");
+        script.id = scriptId;
+        script.async = true;
+        script.src = "https://www.googletagmanager.com/gtag/js?id=" +
+          encodeURIComponent(CapydokuFirebase.measurementId);
+        script.onload = function () {
+          console.log("[Firebase Analytics] gtag.js loaded.");
+          resolve(true);
+        };
+        script.onerror = function () {
+          console.error("[Firebase Analytics] Could not load gtag.js. Check ad blockers, tracking protection, or the site's Content Security Policy.");
+          resolve(false);
+        };
+        document.head.appendChild(script);
       });
       return CapydokuFirebase.promise;
     }
@@ -40,13 +45,27 @@ mergeInto(LibraryManager.library, {
   CapydokuFirebaseLogEvent__deps: ["$CapydokuFirebase"],
   CapydokuFirebaseLogEvent: function (eventNamePtr, parametersJsonPtr) {
     var eventName = UTF8ToString(eventNamePtr);
-    var payload = JSON.parse(UTF8ToString(parametersJsonPtr));
+    var payload;
+    try {
+      payload = JSON.parse(UTF8ToString(parametersJsonPtr));
+    } catch (error) {
+      console.error("[Firebase Analytics] Invalid event parameters:", error);
+      return;
+    }
     var eventParameters = {};
     (payload.parameters || []).forEach(function (parameter) {
       eventParameters[parameter.name] = parameter.isString ? parameter.stringValue : parameter.integerValue;
     });
-    CapydokuFirebase.initialize().then(function (firebase) {
-      if (firebase) firebase.logEvent(firebase.analytics, eventName, eventParameters);
+    CapydokuFirebase.initialize().then(function (ready) {
+      if (!ready) return;
+      eventParameters.send_to = CapydokuFirebase.measurementId;
+      eventParameters.debug_mode = true;
+      eventParameters.event_timeout = 5000;
+      eventParameters.event_callback = function () {
+        console.log("[Firebase Analytics] Event processed by gtag:", eventName);
+      };
+      window.gtag("event", eventName, eventParameters);
+      console.log("[Firebase Analytics] Event queued for delivery:", eventName, eventParameters);
     });
   }
 });

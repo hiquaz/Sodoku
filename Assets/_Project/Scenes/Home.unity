@@ -4353,7 +4353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
   isDontDestroyOnLoad: 1
-  _minimumLoadingDuration: 1.5
+  _minimumLoadingDuration: 1
   _loadingScreen: {fileID: 1284820930}
 --- !u!1 &1337074510
 GameObject:

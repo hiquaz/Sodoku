@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 
@@ -9,6 +10,8 @@ public class SettingPopup : Popup
     
     [SerializeField] private Button _closeButton;
     [SerializeField] private Button _feedbackButton;
+
+    [SerializeField] private TMP_Text _versionText;
 
     [SerializeField] private string _feedbackLink =
         "https://docs.google.com/forms/d/e/1FAIpQLSeJVcVB6YO3AhOnYnNjY7Ij4Jb-NWuABGcUoe6i42dkNIDNIg/viewform?usp=publish-editor";
@@ -27,12 +30,20 @@ public class SettingPopup : Popup
         _soundButton?.AddEventOnClick(ToggleSound);
         _musicButton?.AddEventOnClick(ToggleMusic);
         RefreshButtons();
+        RefreshVersion();
     }
 
     public override void OpenPopup()
     {
         RefreshButtons();
+        RefreshVersion();
         base.OpenPopup();
+    }
+
+    private void RefreshVersion()
+    {
+        if (_versionText != null)
+            _versionText.text = $"Version {Application.version}";
     }
 
     private void ToggleSound()
