@@ -36,7 +36,7 @@ public sealed class HUDMessageView : MonoBehaviour
 
     public void ShowCorrect(int combo)
     {
-        var entry = SelectFeedback(Mathf.Max(1, combo));
+        var entry = SelectRandomFeedback();
         if (entry != null) Show(entry.sprite, entry.voice);
     }
 
@@ -49,16 +49,11 @@ public sealed class HUDMessageView : MonoBehaviour
         else Debug.Log(message);
     }
 
-    private ComboFeedbackEntry SelectFeedback(int combo)
+    private ComboFeedbackEntry SelectRandomFeedback()
     {
-        var bestTier = 0;
-        for (var i = 0; i < comboFeedback.Count; i++)
-            if (comboFeedback[i] != null && comboFeedback[i].minCombo <= combo)
-                bestTier = Mathf.Max(bestTier, comboFeedback[i].minCombo);
-
         var candidates = new List<ComboFeedbackEntry>();
         for (var i = 0; i < comboFeedback.Count; i++)
-            if (comboFeedback[i] != null && comboFeedback[i].minCombo == bestTier && comboFeedback[i].sprite != null)
+            if (comboFeedback[i] != null && comboFeedback[i].sprite != null)
                 candidates.Add(comboFeedback[i]);
         return candidates.Count == 0 ? null : candidates[UnityEngine.Random.Range(0, candidates.Count)];
     }

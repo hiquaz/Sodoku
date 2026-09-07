@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Meowdoku.Analytics;
 using Meowdoku.Application;
 using Meowdoku.Domain;
 using Meowdoku.Domain.Commands;
@@ -27,6 +28,7 @@ namespace Meowdoku.Runtime
         private bool _isPaused;
         private CancellationTokenSource _popupDelayCancellation;
         private float _nextHintRefreshTime;
+        private int _hintsUsed;
         
         public GameController(
             GameplayLevelContext levelContext,
@@ -65,6 +67,7 @@ namespace Meowdoku.Runtime
 
             _gameEnded = false;
             _isPaused = false;
+            _hintsUsed = 0;
             _session = PuzzleSessionFactory.Create(puzzleDefinition);
             var scoring = _levelContext.LevelAsset.scoring.Clone();
             scoring.ComboWindowSeconds = GameplayBalance.ComboWindowSeconds;
@@ -84,6 +87,7 @@ namespace Meowdoku.Runtime
             _uiController.levelFail?.SetDefault();
             _uiController.settingPopup?.SetDefault();
             _uiController.ResetConfetti();
+            EventTracking.Instance?.LevelStart(_levelContext.LevelIndex + 1);
         }
         public void Tick()
         {
@@ -229,6 +233,7 @@ namespace Meowdoku.Runtime
                 return;
 
             _userData.hintCount--;
+            _hintsUsed++;
             GameTool.SaveUserData(_userData);
             RefreshHintState(true);
             RefreshBoard();
@@ -382,6 +387,10 @@ namespace Meowdoku.Runtime
 
             _scoreService.Complete();
             var state = _scoreService.State;
+            EventTracking.Instance?.LevelCompleted(_levelContext.LevelIndex + 1, state.ElapsedSeconds,
+                state.Stars, _hintsUsed, state.BestCombo, state.CatsFound);
+            if (_levelContext.LevelIndex == 0)
+                EventTracking.Instance?.TutorialCompleted();
             var previousProgress = _userData.GetOrCreateLevel(_levelContext.LevelId, _levelContext.LevelIndex);
             bool isNewHighScore = state.Score > previousProgress.bestScore;
             SaveCompletedProgress(state);
@@ -429,6 +438,10 @@ namespace Meowdoku.Runtime
 
             var state = _scoreService.State;
             state.Stars = _scoreService.CalculateStars(false);
+            EventTracking.Instance?.LevelFailed(_levelContext.LevelIndex + 1, state.ElapsedSeconds,
+                state.Stars, _hintsUsed, state.BestCombo, state.CatsFound);
+            if (_levelContext.LevelIndex == 0)
+                EventTracking.Instance?.TutorialFailed();
             SaveAttemptProgress(state);
             RefreshHud();
 

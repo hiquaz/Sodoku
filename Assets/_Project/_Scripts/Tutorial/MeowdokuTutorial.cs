@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Coffee.UISoftMask;
+using Meowdoku.Analytics;
 using Meowdoku.Application;
 using Meowdoku.Domain;
 using Meowdoku.Gameplay;
@@ -54,9 +55,12 @@ namespace Meowdoku.Runtime
         protected void FinishTutorial()
         {
             if (!IsRunning) return;
+            OnStepCompleted(StepIndex);
             IsRunning = false;
             OnTutorialFinished();
         }
+
+        protected virtual void OnStepCompleted(int stepIndex) { }
 
         protected abstract void PresentStep(GameplayTutorialStep step);
         protected abstract void OnTutorialFinished();
@@ -65,6 +69,7 @@ namespace Meowdoku.Runtime
         {
             yield return new WaitForSecondsRealtime(Mathf.Max(0f, delay));
             if (!IsRunning) yield break;
+            OnStepCompleted(StepIndex);
             StepIndex++;
             if (StepIndex >= steps.Count) FinishTutorial();
             else PresentStep(CurrentStep);
@@ -192,6 +197,11 @@ namespace Meowdoku.Runtime
             RestoreGameplay();
             gameController.CellChecked -= HandleCellChecked;
             enabled = false;
+        }
+
+        protected override void OnStepCompleted(int stepIndex)
+        {
+            EventTracking.Instance?.TutorialStepCompleted(stepIndex + 1);
         }
 
         private bool ShouldRun()

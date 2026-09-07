@@ -38,6 +38,7 @@ MonoBehaviour:
     - Assembly-CSharp-firstpass
     - Coffee.SoftMaskForUGUI
     - Coffee.UIParticle
+    - Firebase.App.Internal
     - LeTai.TrueShadow
     - LeTai.TrueShadow.Demo
     - MCPForUnity.Runtime

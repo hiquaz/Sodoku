@@ -1,5 +1,6 @@
 ﻿using Meowdoku.Runtime;
 using System;
+using Meowdoku.Analytics;
 using UnityEngine.SceneManagement;
 using Zenject;
 
@@ -56,6 +57,7 @@ namespace Meowdoku.Home
         private void ContinueCurrentLevel()
         {
             SelectHighestUnlockedLevel();
+            EventTracking.Instance?.HomePlay(levelSelectionService.CurrentLevelIndex + 1);
             LoadGameplay();
         }
 
@@ -71,6 +73,7 @@ namespace Meowdoku.Home
             if (levelIndex > highestUnlockedLevelIndex)
                 return;
 
+            EventTracking.Instance?.HomeLevelSelect(levelIndex + 1, GetLevelStars(levelIndex));
             levelSelectionService.SelectLevel(levelIndex);
             LoadGameplay();
         }
@@ -102,6 +105,21 @@ namespace Meowdoku.Home
         {
             if (levelSelectionService.LevelCount > 0)
                 levelSelectionService.SelectLevel(GetHighestUnlockedLevelIndex());
+        }
+
+        private int GetLevelStars(int levelIndex)
+        {
+            if (userData.levels == null)
+                return 0;
+
+            for (var i = 0; i < userData.levels.Count; i++)
+            {
+                var progress = userData.levels[i];
+                if (progress != null && progress.levelIndex == levelIndex)
+                    return progress.bestStars;
+            }
+
+            return 0;
         }
 
         private static void LoadGameplay()
